@@ -331,7 +331,7 @@ flowchart LR
 |---|---|---|:---:|
 | FR-AI-01 | Upload tài liệu | PDF, DOCX, PPTX, TXT **không giới hạn dung lượng**; hoặc dán văn bản | M |
 | FR-AI-02 | Trích xuất tại trình duyệt | Web Worker đọc từng trang: `pdfjs-dist` (PDF), `mammoth` (DOCX), `jszip` (PPTX); file gốc không gửi lên server | M |
-| FR-AI-10 | Giữ tri thức trong hình ảnh | Lọc ảnh rác (icon, logo, nền, ảnh lặp); nén ảnh sơ đồ/bảng về ≤ 1600px WebP; gửi kèm cho AI đa phương thức | M |
+| FR-AI-10 | Giữ tri thức trong hình ảnh | Lọc ảnh rác (icon, logo, nền, ảnh lặp); nén ảnh sơ đồ/bảng về ≤ 1024px WebP (tối ưu tile token); gửi kèm cho AI đa phương thức | M |
 | FR-AI-11 | Xử lý PDF scan | Trang không có lớp chữ → render thành ảnh để AI OCR | S |
 | FR-AI-12 | Xử lý nền & tiến độ realtime | Hàng đợi BullMQ, trả `jobId` ngay; đẩy `ai:progress`/`ai:done` qua Socket.IO; GV chọn phạm vi chương/trang | M |
 | FR-AI-03 | Cấu hình sinh đề | Số câu, độ khó, loại câu, ngôn ngữ | M |
@@ -1208,13 +1208,13 @@ flowchart LR
 
 **Tóm tắt luồng xử lý:**
 
-1. **Trình duyệt (Web Worker)** đọc file cục bộ từng trang (PDF/DOCX/PPTX, không giới hạn dung lượng): tách text theo trang, **lọc ảnh rác** (icon, logo, nền, ảnh lặp), **nén ảnh sơ đồ/bảng/biểu đồ** về ≤ 1600px WebP; trang scan được render thành ảnh để AI OCR.
-2. GV xem trước, chọn phạm vi chương/trang và cấu hình → gửi **gói tri thức (thường < 10 MB)** lên POST /api/ai/jobs; server tạo AI_JOB (queued) và trả 202 {jobId} ngay.
-3. **AiWorker** (BullMQ) chia chunk theo chương, gọi AI đa phương thức (text + ảnh) song song, validate JSON, lưu câu hỏi draft kèm source_page, image_url; tiến độ đẩy qua i:progress / i:done.
+1. **Trình duyệt (Web Worker)** đọc file cục bộ từng trang (PDF/DOCX/PPTX, không giới hạn dung lượng): tách text theo trang, **lọc ảnh rác** (icon, logo, nền, ảnh lặp), **nén ảnh sơ đồ/bảng/biểu đồ** về ≤ 1024px WebP; trang scan được render thành ảnh 1536px để AI OCR.
+2. GV xem trước (kèm ước tính token), chọn phạm vi chương/trang và cấu hình → gửi **gói tri thức (thường < 10 MB)** lên POST /api/ai/jobs; server tạo AI_JOB (queued) và trả 202 {jobId} ngay.
+3. **AiWorker** (BullMQ) chia chunk theo chương (kèm lấy mẫu Chunk Sampling khóa trần token nếu tài liệu quá dài so với số câu), gọi AI đa phương thức (text + ảnh) song song, validate JSON, lưu câu hỏi draft kèm source_page, image_url; tiến độ đẩy qua i:progress / i:done.
 4. GV duyệt, sửa, sinh lại từng câu → POST /api/ai/jobs/:id/approve → câu hỏi chuyển pproved.
 
 > [!NOTE]
-> Thiết kế chi tiết (pipeline xử lý tại trình duyệt, quy tắc lọc ảnh, sequence end-to-end, chunking map-reduce, prompt, xử lý lỗi, API và thư viện) xem tại **[docs/upload-pipeline.md](./docs/upload-pipeline.md)**.
+> Thiết kế chi tiết (pipeline xử lý tại trình duyệt, quy tắc lọc ảnh, sequence end-to-end, chunking map-reduce, **5 chốt chặn tối ưu token**, prompt, xử lý lỗi, API và thư viện) xem tại **[docs/upload-pipeline.md](./docs/upload-pipeline.md)**.
 
 ### 14.2. Sinh viên vào phòng bằng PIN và bắt đầu làm bài (đồng bộ đồng hồ)
 

@@ -12,9 +12,10 @@
 3. [Xử lý tại trình duyệt](#3-xử-lý-tại-trình-duyệt-client-side)
 4. [Luồng xử lý end-to-end](#4-luồng-xử-lý-end-to-end)
 5. [Chia đoạn (Chunking) cho tài liệu siêu dài](#5-chia-đoạn-chunking-cho-tài-liệu-siêu-dài)
-6. [Prompt gửi AI](#6-prompt-gửi-ai)
-7. [Xử lý lỗi & trường hợp đặc biệt](#7-xử-lý-lỗi--trường-hợp-đặc-biệt)
-8. [API, dữ liệu & thư viện](#8-api-dữ-liệu--thư-viện)
+6. [Tối ưu Token & Chi phí AI](#6-tối-ưu-token--chi-phí-ai)
+7. [Prompt gửi AI](#7-prompt-gửi-ai)
+8. [Xử lý lỗi & trường hợp đặc biệt](#8-xử-lý-lỗi--trường-hợp-đặc-biệt)
+9. [API, dữ liệu & thư viện](#9-api-dữ-liệu--thư-viện)
 
 ---
 
@@ -100,16 +101,16 @@ flowchart TD
 
     I --> I1{"Ảnh rác? icon, logo, nền, viền, trùng lặp"}
     I1 -- "Có" --> K
-    I1 -- "Không: sơ đồ, bảng, biểu đồ, ảnh code" --> J["OffscreenCanvas: resize tối đa 1600px, nén WebP chất lượng 80"]
+    I1 -- "Không: sơ đồ, bảng, biểu đồ, ảnh code" --> J["OffscreenCanvas: resize tối đa 1024px, nén WebP chất lượng 80"]
 
     G --> L{"Trang gần như không có text? - PDF scan"}
-    L -- "Có" --> M["Render cả trang thành ảnh 1600px để AI tự OCR"]
+    L -- "Có" --> M["Render cả trang thành ảnh 1536px để AI tự OCR"]
     L -- "Không" --> K
 
     J --> N["Gói tri thức"]
     M --> N
     K --> N
-    N --> O["Xem trước: số trang, số ảnh giữ lại, chọn chương hoặc trang"]
+    N --> O["Xem trước: số trang, số ảnh giữ lại, ước tính token, chọn chương hoặc trang"]
     O --> P["Upload multipart lên Backend"]
 ```
 
@@ -219,7 +220,10 @@ flowchart TD
     F -- "Không" --> G["Chunk hoàn chỉnh"]
     E --> G
     G --> H["Gắn ảnh vào chunk theo số trang chứa ảnh"]
-    H --> I["Phân bổ số câu theo số từ + số ảnh của chunk"]
+    H --> S{"Số chunk K > số câu yêu cầu N?"}
+    S -- "Có: tài liệu quá dài so với số câu" --> S1["Chunk Sampling: lấy mẫu tối đa N chunk phân bố đều qua các chương"]
+    S -- "Không" --> I["Phân bổ số câu theo số từ + số ảnh của chunk"]
+    S1 --> I
     I --> J["Map: gọi AI từng chunk song song"]
     J --> K["Reduce: gộp, loại câu trùng nghĩa, cân bằng độ khó"]
     K --> L{"Đủ số câu yêu cầu?"}
@@ -234,11 +238,37 @@ $$
 n_i = \text{round}\left(N \times \frac{w_i + 150 \cdot img_i}{\sum_j \left(w_j + 150 \cdot img_j\right)}\right)
 $$
 
-Trong đó `N` là tổng số câu yêu cầu, `w_i` là số từ, `img_i` là số ảnh của chunk i. Phần dư do làm tròn cộng vào chunk lớn nhất.
+Trong đó `N` là tổng số câu yêu cầu, `w_i` là số từ, `img_i` là số ảnh của chunk i (sau bước lấy mẫu). Phần dư do làm tròn cộng vào chunk lớn nhất.
 
 ---
 
-## 6. Prompt gửi AI
+## 6. Tối ưu Token & Chi phí AI
+
+> **Lưu ý quan trọng:** Việc nén file từ hàng GB xuống vài MB giúp bảo vệ băng thông mạng và RAM server, nhưng **mô hình AI không tính phí theo MB**. AI tính token dựa trên **độ dài văn bản** và **số ô (tile) pixel của hình ảnh** (ví dụ trên Gemini, ảnh $\le 768\text{px}$ chỉ tốn ~258 tokens, nhưng ảnh `1600px` bị cắt thành $2 \times 2 = 4$ tiles tốn ~1.032 tokens).
+
+Để tránh lãng phí token khi giảng viên tải giáo trình dày hàng trăm trang, pipeline áp dụng **5 chốt chặn tối ưu token**:
+
+| # | Cơ chế | Cách hoạt động | Mức tiết kiệm Token |
+|---|---|---|---|
+| 1 | **Smart Image Filter** | Loại bỏ ngay tại trình duyệt các icon, logo lặp lại ở header/footer, ảnh nền trang trí trước khi gửi lên server | Giảm **70% – 85%** số lượng ảnh gửi vào AI |
+| 2 | **Adaptive Image Resolution** | Ảnh sơ đồ/bảng biểu chỉ resize về tối đa **`1024px`** (hoặc bật `mediaResolution: MEDIUM` trên API) thay vì `1600px`; chỉ giữ `1536px` riêng cho trang PDF scan chữ nhỏ | Giảm **50% – 75%** token trên mỗi bức ảnh |
+| 3 | **Chunk Sampling (Khóa trần theo số câu `N`)** | Nếu giáo trình chia ra `K = 50` chunks nhưng GV chỉ yêu cầu `N = 10` câu, hệ thống chỉ lấy mẫu tối đa `N` chunks phân bố đều qua các chương đã chọn thay vì đọc cả 50 chunks | **Khóa trần token cố định theo `N`**, sách 50 trang hay 1.000 trang chi phí tương đương |
+| 4 | **Cache gói tri thức & Sinh lẻ theo Chunk** | Băm nội dung (`SHA-256`) để tái sử dụng các chunk đã tách khi tạo đề ca thi thứ 2 trên cùng tài liệu; khi bấm `regenerate` 1 câu chỉ gửi lại đúng 1 chunk chứa `source_page` của câu đó | Giảm **80% – 90%** token ở các lần chỉnh sửa / tạo đề phụ |
+| 5 | **Ước tính Token trực quan tại Màn T06** | Web Worker tính sẵn số từ & số ảnh, hiển thị ước lượng token ngay ở bước xem trước để khuyến khích GV khoanh đúng chương/trang kiểm tra (`selectedRange`) | Tránh gửi nhầm phần phụ lục, tài liệu tham khảo không thi |
+
+### Bảng so sánh lượng Token ước tính (Minh họa với bài giảng 120 trang, 300 ảnh gốc, sinh 20 câu)
+
+| Phương án | Token văn bản | Token hình ảnh | Output JSON | Tổng Token / lượt |
+|---|---:|---:|---:|---:|
+| Gửi thô toàn bộ (không lọc ảnh, để ảnh lớn) | ~25.000 | ~300.000 | ~3.500 | **~328.500** |
+| Chỉ lọc ảnh rác (giữ 45 ảnh ở `1600px`) | ~25.000 | ~46.000 | ~3.500 | **~74.500** |
+| **Áp dụng đủ 5 chốt chặn (`1024px` + chọn chương / sampling)** | **~15.000** | **~11.500** | **~3.500** | **~30.000** *(tiết kiệm > 90%)* |
+
+> Với mức **~20.000 – 35.000 tokens / lượt**, gói miễn phí (Free Tier) của Gemini Flash hoàn toàn đáp ứng thoải mái nhu cầu demo và vận hành lớp học mà không phát sinh chi phí đáng kể.
+
+---
+
+## 7. Prompt gửi AI
 
 ```text
 Bạn là chuyên gia ra đề thi đại học. Dựa CHỈ trên tài liệu dưới đây, tạo {n} câu hỏi trắc nghiệm
@@ -258,7 +288,7 @@ Nếu câu hỏi dựa trên một hình, điền "imageRef" là chỉ số ản
 
 ---
 
-## 7. Xử lý lỗi & trường hợp đặc biệt
+## 8. Xử lý lỗi & trường hợp đặc biệt
 
 | Tình huống | Cách xử lý |
 |---|---|
@@ -275,9 +305,9 @@ Vòng đời trạng thái của job (`queued → processing → done / partial 
 
 ---
 
-## 8. API, dữ liệu & thư viện
+## 9. API, dữ liệu & thư viện
 
-### 8.1. REST API
+### 9.1. REST API
 
 | Method | Endpoint | Mô tả |
 |---|---|---|
@@ -287,7 +317,7 @@ Vòng đời trạng thái của job (`queued → processing → done / partial 
 | POST | `/api/ai/jobs/:id/questions/:qid/regenerate` | Sinh lại 1 câu |
 | POST | `/api/ai/jobs/:id/approve` | Duyệt các câu đã chọn |
 
-### 8.2. Socket events
+### 9.2. Socket events
 
 | Hướng | Event | Payload |
 |---|---|---|
@@ -295,12 +325,12 @@ Vòng đời trạng thái của job (`queued → processing → done / partial 
 | Server → Client | `ai:progress` | `{ jobId, progress, doneChunks, totalChunks }` |
 | Server → Client | `ai:done` | `{ jobId, status, generatedCount }` |
 
-### 8.3. Dữ liệu (bổ sung vào ERD)
+### 9.3. Dữ liệu (bổ sung vào ERD)
 
 - `AI_JOB`: `status` ∈ {`queued`, `processing`, `done`, `partial`, `failed`}, `progress`, `page_count`, `image_count`, `total_chunks`, `done_chunks`, `generated_count`.
 - `QUESTION`: `source_page`, `image_url`.
 
-### 8.4. Thư viện
+### 9.4. Thư viện
 
 | Tầng | Thư viện |
 |---|---|
