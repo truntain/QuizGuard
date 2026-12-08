@@ -1,5 +1,6 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 
@@ -22,8 +23,28 @@ async function bootstrap() {
     }),
   );
 
+  // Swagger UI tại http://localhost:3001/docs (tách riêng khỏi prefix /api)
+  if (process.env.NODE_ENV !== 'production') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('QuizGuard API')
+      .setDescription(
+        'Tài liệu & công cụ test trực tiếp toàn bộ REST API hệ thống QuizGuard (IT4409 – HUST).',
+      )
+      .setVersion('1.0')
+      .addBearerAuth()
+      .build();
+
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('docs', app, document, {
+      swaggerOptions: {
+        persistAuthorization: true,
+      },
+    });
+  }
+
   const port = Number(process.env.PORT ?? 3001);
   await app.listen(port);
   console.log(`QuizGuard API running on http://localhost:${port}/api`);
+  console.log(`Swagger UI running on http://localhost:${port}/docs`);
 }
 void bootstrap();

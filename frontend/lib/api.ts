@@ -1,7 +1,12 @@
-import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import axios, {
+  AxiosError,
+  AxiosRequestConfig,
+  InternalAxiosRequestConfig,
+} from 'axios';
 import { useAuthStore } from '@/store/auth-store';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api';
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001/api';
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -24,7 +29,9 @@ let refreshPromise: Promise<string | null> | null = null;
 api.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const originalRequest = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
+    const originalRequest = error.config as
+      | (InternalAxiosRequestConfig & { _retry?: boolean })
+      | undefined;
 
     if (
       error.response?.status === 401 &&
@@ -66,3 +73,74 @@ api.interceptors.response.use(
     return Promise.reject(error);
   },
 );
+
+/**
+ * Wrapper gọn cho các phương thức HTTP — tự động trả về res.data
+ */
+export async function apiGet<T>(
+  url: string,
+  config?: AxiosRequestConfig,
+): Promise<T> {
+  const res = await api.get<T>(url, config);
+  return res.data;
+}
+
+export async function apiPost<T, D = unknown>(
+  url: string,
+  data?: D,
+  config?: AxiosRequestConfig,
+): Promise<T> {
+  const res = await api.post<T>(url, data, config);
+  return res.data;
+}
+
+export async function apiPut<T, D = unknown>(
+  url: string,
+  data?: D,
+  config?: AxiosRequestConfig,
+): Promise<T> {
+  const res = await api.put<T>(url, data, config);
+  return res.data;
+}
+
+export async function apiPatch<T, D = unknown>(
+  url: string,
+  data?: D,
+  config?: AxiosRequestConfig,
+): Promise<T> {
+  const res = await api.patch<T>(url, data, config);
+  return res.data;
+}
+
+export async function apiDelete<T>(
+  url: string,
+  config?: AxiosRequestConfig,
+): Promise<T> {
+  const res = await api.delete<T>(url, config);
+  return res.data;
+}
+
+/**
+ * Tách thông báo lỗi thống nhất từ NestJS / Axios cho toàn bộ Frontend
+ */
+export function getApiErrorMessage(
+  error: unknown,
+  fallback = 'Đã xảy ra lỗi, vui lòng thử lại.',
+): string {
+  if (axios.isAxiosError<{ message?: string | string[] }>(error)) {
+    const msg = error.response?.data?.message;
+    if (Array.isArray(msg) && msg.length > 0) {
+      return msg.join(', ');
+    }
+    if (typeof msg === 'string' && msg.trim().length > 0) {
+      return msg;
+    }
+    if (!error.response) {
+      return 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng hoặc Backend.';
+    }
+  }
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  return fallback;
+}
