@@ -9,8 +9,8 @@
 
 **QuizGuard** là nền tảng hỗ trợ giảng viên tạo đề thi trắc nghiệm nhanh chóng từ tài liệu bài giảng có sẵn nhờ **AI**, quản lý ngân hàng câu hỏi, đồng thời tổ chức các phòng thi trực tuyến với cơ chế **giám sát hành vi gian lận theo thời gian thực** (phát hiện chuyển tab, thoát toàn màn hình, chặn copy/paste) mà không cần cài đặt phần mềm phụ trợ.
 
-Chi tiết về phân tích yêu cầu, thiết kế kiến trúc và cơ sở dữ liệu xem tại:  
-👉 **[Tài liệu phân tích & thiết kế hệ thống (Overview.md)](./Overview.md)**
+Chi tiết về phân tích yêu cầu, thiết kế kiến trúc và giao diện chuẩn xem tại:  
+👉 **[Tài liệu phân tích & thiết kế hệ thống (Overview.md)](./Overview.md)** · **[Quy chuẩn Thiết kế Giao diện Frontend (Design.md)](./Design.md)**
 
 ---
 
@@ -56,6 +56,7 @@ QuizGuard/
 │   ├── database-setup.md   # Hướng dẫn cài đặt PostgreSQL & Prisma cho thành viên nhóm
 │   ├── task-assignment.md  # Phân công chi tiết từng giai đoạn cho 4 thành viên
 │   └── upload-pipeline.md  # Thiết kế chi tiết upload & xử lý tài liệu cho AI
+├── Design.md            # Quy chuẩn Thiết kế Giao diện & Layout Frontend thống nhất (4 TV)
 ├── Overview.md          # Đặc tả chi tiết phân tích & thiết kế kiến trúc hệ thống
 └── README.md            # Tài liệu giới thiệu dự án
 ```
