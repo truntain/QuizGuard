@@ -7,10 +7,10 @@ async function main() {
   const passwordHash = await bcrypt.hash('123456', 10);
 
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@quizguard.vn' },
+    where: { email: 'admin@gmail.com' },
     update: {},
     create: {
-      email: 'admin@quizguard.vn',
+      email: 'admin@gmail.com',
       passwordHash,
       fullName: 'Quản trị viên Hệ thống',
       role: UserRole.admin,
@@ -19,10 +19,10 @@ async function main() {
   });
 
   const teacher = await prisma.user.upsert({
-    where: { email: 'teacher@hust.edu.vn' },
+    where: { email: 'teacher@gmail.com' },
     update: {},
     create: {
-      email: 'teacher@hust.edu.vn',
+      email: 'teacher@gmail.com',
       passwordHash,
       fullName: 'TS. Nguyễn Văn Hùng',
       role: UserRole.teacher,
@@ -31,10 +31,10 @@ async function main() {
   });
 
   const student1 = await prisma.user.upsert({
-    where: { email: 'sv1@sis.hust.edu.vn' },
+    where: { email: 'sv1@gmail.com' },
     update: {},
     create: {
-      email: 'sv1@sis.hust.edu.vn',
+      email: 'sv1@gmail.com',
       passwordHash,
       fullName: 'Trần Thị Mai',
       studentCode: '20235001',
@@ -44,10 +44,10 @@ async function main() {
   });
 
   const student2 = await prisma.user.upsert({
-    where: { email: 'sv2@sis.hust.edu.vn' },
+    where: { email: 'sv2@gmail.com' },
     update: {},
     create: {
-      email: 'sv2@sis.hust.edu.vn',
+      email: 'sv2@gmail.com',
       passwordHash,
       fullName: 'Lê Hoàng Nam',
       studentCode: '20235002',

@@ -64,7 +64,7 @@ flowchart LR
 - [ ] Trang `/login` (S02) và `/register` (S03 — cho chọn vai trò SV / GV, hiện thông báo chờ duyệt nếu đăng ký GV).
 - [ ] Component `RoleGuard` bảo vệ route theo vai trò (chưa đăng nhập đẩy về `/login`, sai vai trò đẩy sang `/403`).
 - [ ] Khung Sidebar cho `/teacher/*` (Dashboard, Lớp học, Ngân hàng câu hỏi, Sinh đề AI, Đề thi, Phòng thi) và Header cho `/student/*` (Dashboard, Nhập PIN, Lịch sử thi).
-- **Tiêu chí xong:** Đăng nhập bằng tài khoản `teacher@hust.edu.vn`, `sv1@sis.hust.edu.vn`, `admin@quizguard.vn` tự chuyển đúng màn hình; bấm F5 không bị mất đăng nhập.
+- **Tiêu chí xong:** Đăng nhập bằng tài khoản `teacher@gmail.com`, `sv1@gmail.com`, `admin@gmail.com` tự chuyển đúng màn hình; bấm F5 không bị mất đăng nhập.
 
 ### 👨‍💻 TV4 — Frontend UI Kit dùng chung & Màn hình Admin (`feat/ui-kit-admin-fe`)
 - **Thư mục sở hữu:** `frontend/components/ui/`, `frontend/app/page.tsx`, `frontend/app/profile/`, `frontend/app/403/`, `frontend/app/(dashboard)/admin/`

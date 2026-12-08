@@ -114,10 +114,10 @@ Tất cả tài khoản dưới đây đều dùng chung mật khẩu đăng nh�
 
 | Vai trò (Role) | Email đăng nhập | Họ tên mẫu | MSSV |
 |---|---|---|---|
-| **Admin** (`admin`) | `admin@quizguard.vn` | Quản trị viên Hệ thống | — |
-| **Giảng viên** (`teacher`) | `teacher@hust.edu.vn` | TS. Nguyễn Văn Hùng | — |
-| **Sinh viên 1** (`student`) | `sv1@sis.hust.edu.vn` | Trần Thị Mai | `20235001` |
-| **Sinh viên 2** (`student`) | `sv2@sis.hust.edu.vn` | Lê Hoàng Nam | `20235002` |
+| **Admin** (`admin`) | `admin@gmail.com` | Quản trị viên Hệ thống | — |
+| **Giảng viên** (`teacher`) | `teacher@gmail.com` | TS. Nguyễn Văn Hùng | — |
+| **Sinh viên 1** (`student`) | `sv1@gmail.com` | Trần Thị Mai | `20235001` |
+| **Sinh viên 2** (`student`) | `sv2@gmail.com` | Lê Hoàng Nam | `20235002` |
 
 ---
 
