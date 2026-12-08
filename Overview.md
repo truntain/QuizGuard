@@ -1860,15 +1860,17 @@ quizguard/
 
 ## 19. PHÂN CÔNG & LỘ TRÌNH TRIỂN KHAI
 
-### 19.1. Phân công 5 thành viên
+### 19.1. Phân công 4 thành viên
 
 | TV | Vai trò | Phụ trách chính (FE + BE) | Màn hình |
 |---|---|---|---|
-| **TV1** | Trưởng nhóm · Auth & Admin | Setup repo, kiến trúc, JWT/refresh, RBAC, quản trị người dùng, duyệt GV, deploy | S01–S06, A01–A04 |
-| **TV2** | Ngân hàng câu hỏi & AI | CRUD câu hỏi, tag, lọc/phân trang; upload + trích xuất + prompt + validate + duyệt | T04–T08 |
-| **TV3** | Đề thi & Phòng thi | Trình tạo đề, ma trận, phòng thi PIN, cấu hình, chiếu PIN/QR, Scheduler mở/đóng | T09–T14, T02–T03 |
-| **TV4** | Làm bài & Chống gian lận | Lobby, màn hình làm bài, đồng hồ server, autosave/offline, `useProctor`, modal cảnh báo, nộp bài | U02–U07 |
-| **TV5** | Giám sát realtime & Báo cáo | Socket.IO server/client, dashboard giám sát, can thiệp, chấm điểm, phổ điểm, phân tích câu hỏi, xuất Excel | T15–T18, U08–U09 |
+| **TV1** | Trưởng nhóm · Auth BE, Phòng thi & Làm bài | Setup repo, kiến trúc, JWT/refresh/RBAC (BE), phòng thi PIN, snapshot đề, màn làm bài, đồng hồ server, autosave, chấm điểm, cron tự nộp | S02–S03 (BE), T12–T14, U02–U07 |
+| **TV2** | Users/Admin BE, Ngân hàng câu hỏi & AI | API Users/Admin (duyệt GV), CRUD câu hỏi, lọc/phân trang, Web Worker tách text & nén ảnh, pipeline BullMQ + AI đa phương thức + tối ưu token, duyệt câu nháp | T04–T08 |
+| **TV3** | Auth/Layout FE, Đề thi & Lớp học | `AuthProvider`, trang Login/Register, khung Layout bảo vệ theo role, trình tạo đề thi thủ công/ma trận, xem trước đề, quản lý lớp học & mã tham gia | S02–S03 (FE), T01–T03, T09–T11, U01 |
+| **TV4** | UI Kit, Chống gian lận, Giám sát & Báo cáo | UI components dùng chung, Landing/Profile/Admin UI, `useProctor`, Socket.IO giám sát realtime, can thiệp giám thị, phổ điểm, phân tích câu hỏi, xuất Excel | S01, S05–S06, A01–A03, T15–T18, U08–U09 |
+
+> [!NOTE]
+> Bảng phân chia chi tiết từng giai đoạn (nhánh Git, thư mục sở hữu, checklist API/FE và quy tắc chống xung đột cho từng thành viên) xem tại **[docs/task-assignment.md](./docs/task-assignment.md)**.
 
 ### 19.2. Kế hoạch theo tuần
 

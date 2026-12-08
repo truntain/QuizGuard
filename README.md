@@ -54,6 +54,7 @@ QuizGuard/
 │   │   └── jobs/        # Task cron jobs (tự nộp bài, đóng phòng)
 ├── docs/
 │   ├── database-setup.md   # Hướng dẫn cài đặt PostgreSQL & Prisma cho thành viên nhóm
+│   ├── task-assignment.md  # Phân công chi tiết từng giai đoạn cho 4 thành viên
 │   └── upload-pipeline.md  # Thiết kế chi tiết upload & xử lý tài liệu cho AI
 ├── Overview.md          # Đặc tả chi tiết phân tích & thiết kế kiến trúc hệ thống
 └── README.md            # Tài liệu giới thiệu dự án
