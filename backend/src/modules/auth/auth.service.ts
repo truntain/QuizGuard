@@ -191,7 +191,9 @@ export class AuthService {
         { secret: this.refreshSecret },
       );
     } catch {
-      throw new UnauthorizedException('Refresh token không hợp lệ hoặc đã hết hạn');
+      throw new UnauthorizedException(
+        'Refresh token không hợp lệ hoặc đã hết hạn',
+      );
     }
 
     const tokenHash = this.hashToken(refreshToken);
@@ -206,7 +208,9 @@ export class AuthService {
       stored.expiresAt <= new Date() ||
       stored.userId !== payload.sub
     ) {
-      throw new UnauthorizedException('Refresh token đã bị thu hồi hoặc hết hạn');
+      throw new UnauthorizedException(
+        'Refresh token đã bị thu hồi hoặc hết hạn',
+      );
     }
 
     if (stored.user.status !== UserStatus.active) {
