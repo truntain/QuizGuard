@@ -3,6 +3,7 @@
 > Tài liệu điều phối công việc cho dự án **QuizGuard** (IT4409 – SOICT, HUST).  
 > Tham chiếu kỹ thuật bắt buộc:
 > - Kiến trúc, ERD, REST API, Socket Events & Quy tắc nghiệp vụ (`BR-01` → `BR-13`): **[Overview.md](../Overview.md)**
+> - Quy chuẩn Thiết kế Giao diện, Màu sắc, Component & Layout Frontend: **[Design.md](../Design.md)**
 > - Cài đặt PostgreSQL & Prisma đồng bộ cho cả nhóm: **[database-setup.md](./database-setup.md)**
 > - Thiết kế chi tiết Upload tài liệu nặng & Tối ưu Token AI: **[upload-pipeline.md](./upload-pipeline.md)**
 
