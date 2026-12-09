@@ -8,6 +8,7 @@ import {
   LogIn,
   ShieldCheck,
 } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useState } from 'react';
 import { getApiErrorMessage } from '@/lib/api';
@@ -94,19 +95,47 @@ export default function JoinRoomPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
-            <ShieldCheck className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">QuizGuard</h1>
-            <p className="text-sm text-slate-500">
-              Tham gia phòng thi trực tuyến bằng mã PIN
-            </p>
+    <div className="min-h-screen bg-[#FFFBF5] flex flex-col">
+      <header className="sticky top-0 z-20 bg-[#1E2B3B] text-white border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-sm">
+              <ShieldCheck className="w-5 h-5 text-emerald-600" />
+            </span>
+            <span className="text-lg font-bold tracking-tight">QuizGuard</span>
+          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition"
+            >
+              ← Quay lại trang chủ
+            </Link>
+            <Link
+              href="/login"
+              className="rounded-full bg-[#F7B764] hover:bg-[#f5aa49] text-[#1E2B3B] font-bold text-xs sm:text-sm px-4 py-2 transition"
+            >
+              Đăng nhập
+            </Link>
           </div>
         </div>
+      </header>
+
+      <main className="flex-1 flex items-center justify-center p-4 py-12">
+        <div className="w-full max-w-md bg-white rounded-2xl shadow-xl shadow-slate-900/5 border border-slate-200 p-8">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-11 h-11 rounded-xl bg-[#1E2B3B] text-[#F7B764] flex items-center justify-center">
+              <ShieldCheck className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="text-xl font-extrabold text-[#1E2B3B]">
+                Nhập mã PIN phòng thi
+              </h1>
+              <p className="text-xs text-slate-500">
+                Nhập 6 chữ số do giảng viên chiếu trên lớp học
+              </p>
+            </div>
+          </div>
 
         {checkingAuth ? (
           <div className="py-10 text-center text-sm text-slate-500">
@@ -218,7 +247,8 @@ export default function JoinRoomPage() {
             </button>
           </form>
         )}
-      </div>
-    </main>
+        </div>
+      </main>
+    </div>
   );
 }

@@ -65,17 +65,17 @@ function StudentShellInner({ actions, children }: RoleShellProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
-      {/* Clean Top-Bar Only (Distinct from Teacher Sidebar & Admin Console) */}
-      <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white">
+      {/* Dark Navy Top-Bar matching Home Page & Figma */}
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-[#1E2B3B] text-white">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-6">
             <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4F46E5] text-white">
-                <ShieldCheck className="h-5 w-5" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm">
+                <ShieldCheck className="h-5 w-5 text-emerald-600" />
               </div>
-              <div>
-                <span className="text-base font-bold tracking-tight text-[#0F172A]">QuizGuard</span>
-                <span className="ml-2 rounded-full border border-[#BBF7D0] bg-[#ECFDF3] px-2 py-0.5 font-mono text-[10px] font-bold text-[#15803D]">
+              <div className="flex items-center">
+                <span className="text-base font-bold tracking-tight text-white">QuizGuard</span>
+                <span className="ml-2 rounded-full bg-[#F7B764]/20 px-2 py-0.5 font-mono text-[10px] font-bold text-[#F7B764]">
                   SINH VIÊN
                 </span>
               </div>
@@ -90,8 +90,8 @@ function StudentShellInner({ actions, children }: RoleShellProps) {
                     href={t.href}
                     className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                       active
-                        ? 'bg-[#EEF2FF] text-[#4F46E5]'
-                        : 'text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+                        ? 'bg-[#4F46E5] text-white shadow-sm'
+                        : 'text-slate-300 hover:bg-white/10 hover:text-white'
                     }`}
                   >
                     {t.icon}
@@ -106,19 +106,19 @@ function StudentShellInner({ actions, children }: RoleShellProps) {
             {actions}
             <div className="hidden items-center gap-2.5 sm:flex">
               <div className="text-right">
-                <p className="text-xs font-bold text-[#0F172A]">
+                <p className="text-xs font-bold text-white">
                   {user?.fullName ?? 'Trần Thị Mai'}
                 </p>
-                <p className="font-mono text-[11px] text-[#64748B]">MSSV 20235001</p>
+                <p className="font-mono text-[11px] text-slate-400">MSSV 20235001</p>
               </div>
-              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#C7D2FE] bg-[#EEF2FF] font-mono text-xs font-bold text-[#4F46E5]">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F7B764] font-mono text-xs font-bold text-[#1E2B3B]">
                 TM
               </div>
             </div>
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-xl border border-[#E2E8F0] p-2 text-[#64748B] transition hover:bg-[#FEF2F2] hover:text-[#C81E1E]"
+              className="rounded-xl border border-white/15 p-2 text-slate-300 transition hover:bg-red-500/20 hover:text-red-300"
               title="Đăng xuất"
             >
               <LogOut className="h-4 w-4" />
@@ -177,22 +177,22 @@ function TeacherShellInner({ title, subtitle, actions, children }: RoleShellProp
 
   return (
     <div className="flex min-h-screen bg-[#F8FAFC] text-[#0F172A]">
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-[#E2E8F0] bg-white lg:flex">
-        <div className="flex h-16 items-center gap-3 border-b border-[#E2E8F0] px-5">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-white/10 bg-[#1E2B3B] text-white lg:flex">
+        <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#4F46E5] text-white">
-              <ShieldCheck className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm">
+              <ShieldCheck className="h-5 w-5 text-emerald-600" />
             </div>
             <div>
-              <span className="text-base font-bold tracking-tight text-[#0F172A]">QuizGuard</span>
-              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#4F46E5]">
+              <span className="text-base font-bold tracking-tight text-white">QuizGuard</span>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#F7B764]">
                 Teacher Studio
               </p>
             </div>
           </Link>
         </div>
 
-        <nav className="mt-3 flex-1 space-y-1 px-3">
+        <nav className="mt-4 flex-1 space-y-1.5 px-3">
           {TEACHER_NAV.map((item) => {
             const active = isActive(item.href);
             return (
@@ -201,8 +201,8 @@ function TeacherShellInner({ title, subtitle, actions, children }: RoleShellProp
                 href={item.href}
                 className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition ${
                   active
-                    ? 'bg-[#EEF2FF] font-semibold text-[#4F46E5]'
-                    : 'font-medium text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A]'
+                    ? 'bg-[#4F46E5] font-semibold text-white shadow-sm'
+                    : 'font-medium text-slate-300 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-3">
@@ -210,7 +210,7 @@ function TeacherShellInner({ title, subtitle, actions, children }: RoleShellProp
                   {item.label}
                 </span>
                 {item.badge && (
-                  <span className="rounded-full border border-[#FCD34D] bg-[#FFFBEB] px-2 py-0.5 font-mono text-[10px] font-bold text-[#1E2B3B]">
+                  <span className="rounded-full bg-[#F7B764] px-2 py-0.5 font-mono text-[10px] font-bold text-[#1E2B3B]">
                     {item.badge}
                   </span>
                 )}
@@ -219,21 +219,21 @@ function TeacherShellInner({ title, subtitle, actions, children }: RoleShellProp
           })}
         </nav>
 
-        <div className="border-t border-[#E2E8F0] p-4">
-          <div className="mb-3 flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#4F46E5] font-mono text-xs font-bold text-white">
+        <div className="border-t border-white/10 p-4">
+          <div className="mb-3 flex items-center gap-3 rounded-xl bg-[#0F172A]/60 p-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F7B764] font-mono text-xs font-bold text-[#1E2B3B]">
               GV
             </div>
             <div className="min-w-0">
-              <p className="truncate text-xs font-bold text-[#0F172A]">
+              <p className="truncate text-xs font-bold text-white">
                 {user?.fullName ?? 'TS. Nguyễn Văn Hùng'}
               </p>
-              <p className="truncate text-[11px] text-[#64748B]">Giảng viên · SOICT</p>
+              <p className="truncate text-[11px] text-slate-400">Giảng viên · SOICT</p>
             </div>
           </div>
-          <div className="flex items-center justify-between text-xs text-[#64748B]">
-            <Link href="/" className="font-medium hover:text-[#4F46E5]">Đổi vai trò</Link>
-            <button type="button" onClick={handleLogout} className="inline-flex items-center gap-1 hover:text-[#C81E1E]">
+          <div className="flex items-center justify-between px-1 text-xs text-slate-400">
+            <Link href="/login" className="font-medium transition hover:text-[#F7B764]">Đổi tài khoản</Link>
+            <button type="button" onClick={handleLogout} className="inline-flex items-center gap-1 transition hover:text-red-400">
               <LogOut className="h-3.5 w-3.5" /> Đăng xuất
             </button>
           </div>
@@ -242,11 +242,11 @@ function TeacherShellInner({ title, subtitle, actions, children }: RoleShellProp
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-[#0F172A]/40" onClick={() => setMobileOpen(false)} />
-          <aside className="relative z-10 flex w-64 flex-col bg-white p-4 shadow-xl">
+          <div className="fixed inset-0 bg-[#0F172A]/50" onClick={() => setMobileOpen(false)} />
+          <aside className="relative z-10 flex w-64 flex-col bg-[#1E2B3B] p-4 text-white shadow-xl">
             <div className="mb-4 flex items-center justify-between">
-              <span className="font-bold text-[#0F172A]">QuizGuard · Giảng viên</span>
-              <button type="button" onClick={() => setMobileOpen(false)} className="text-[#64748B]">
+              <span className="font-bold text-white">QuizGuard · Giảng viên</span>
+              <button type="button" onClick={() => setMobileOpen(false)} className="text-slate-300">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -256,7 +256,7 @@ function TeacherShellInner({ title, subtitle, actions, children }: RoleShellProp
                   key={item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-[#334155] hover:bg-[#F8FAFC]"
+                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-200 hover:bg-white/10"
                 >
                   {item.icon}
                   {item.label}
@@ -331,54 +331,56 @@ function AdminShellInner({ title, subtitle, actions, children }: RoleShellProps)
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A]">
-      {/* Top Executive Header + Integrated Sub-Nav Strip */}
+      {/* Dark Navy Top Executive Header matching Home Page & Figma */}
       <header className="sticky top-0 z-20 border-b border-[#E2E8F0] bg-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1E2B3B] text-white">
-                <UserCheck className="h-5 w-5" />
-              </div>
-              <div>
-                <span className="text-base font-bold tracking-tight text-[#0F172A]">QuizGuard</span>
-                <span className="ml-2 rounded-full border border-[#FCD34D] bg-[#FFFBEB] px-2 py-0.5 font-mono text-[10px] font-bold text-[#1E2B3B]">
-                  ADMIN OPS
+        <div className="bg-[#1E2B3B] text-white">
+          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-3">
+              <Link href="/" className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm">
+                  <UserCheck className="h-5 w-5 text-emerald-600" />
+                </div>
+                <div className="flex items-center">
+                  <span className="text-base font-bold tracking-tight text-white">QuizGuard</span>
+                  <span className="ml-2 rounded-full bg-[#F7B764] px-2 py-0.5 font-mono text-[10px] font-bold text-[#1E2B3B]">
+                    ADMIN OPS
+                  </span>
+                </div>
+              </Link>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <span className="hidden font-mono text-xs text-slate-400 md:inline">
+                09/12/2026 · System Healthy
+              </span>
+              <Link
+                href="/login"
+                className="rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/20 hover:text-white"
+              >
+                Đổi tài khoản
+              </Link>
+              <div className="flex items-center gap-2">
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F7B764] font-mono text-xs font-bold text-[#1E2B3B]">
+                  AD
+                </div>
+                <span className="hidden text-xs font-semibold text-white sm:inline">
+                  {user?.fullName ?? 'Admin'}
                 </span>
               </div>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <span className="hidden font-mono text-xs text-[#64748B] md:inline">
-              09/12/2026 · System Healthy
-            </span>
-            <Link
-              href="/"
-              className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-semibold text-[#334155] hover:text-[#0F172A]"
-            >
-              Đổi vai trò
-            </Link>
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0F172A] font-mono text-xs font-bold text-white">
-                AD
-              </div>
-              <span className="hidden text-xs font-semibold text-[#0F172A] sm:inline">
-                {user?.fullName ?? 'Admin'}
-              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-xl border border-white/15 p-2 text-slate-300 transition hover:bg-red-500/20 hover:text-red-300"
+                title="Đăng xuất"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="rounded-xl border border-[#E2E8F0] p-2 text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#C81E1E]"
-              title="Đăng xuất"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
           </div>
         </div>
 
         {/* Sub-nav Tabs Bar */}
-        <div className="border-t border-[#E2E8F0] bg-[#F8FAFC]/70">
+        <div className="bg-white">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
             <nav className="flex items-center gap-1 py-2">
               {ADMIN_TABS.map((t) => {
@@ -389,14 +391,14 @@ function AdminShellInner({ title, subtitle, actions, children }: RoleShellProps)
                     href={t.href}
                     className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
                       active
-                        ? 'bg-white text-[#1E2B3B] shadow-sm ring-1 ring-[#E2E8F0]'
-                        : 'text-[#334155] hover:bg-white/70 hover:text-[#0F172A]'
+                        ? 'bg-[#EEF2FF] text-[#4F46E5] ring-1 ring-[#C7D2FE]'
+                        : 'text-[#334155] hover:bg-slate-100 hover:text-[#0F172A]'
                     }`}
                   >
                     {t.icon}
                     {t.label}
                     {t.badge && (
-                      <span className="rounded-full bg-[#FFFBEB] px-2 py-0.5 font-mono text-[10px] font-bold text-[#1E2B3B]">
+                      <span className="rounded-full bg-[#FFFBEB] px-2 py-0.5 font-mono text-[10px] font-bold text-[#B45309]">
                         {t.badge}
                       </span>
                     )}

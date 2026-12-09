@@ -183,34 +183,34 @@ export default function ExamAttemptPage() {
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col">
-      {/* Sticky Header */}
-      <header className="sticky top-0 z-20 bg-white border-b border-slate-200 px-4 lg:px-8 py-3">
+      {/* Dark Navy Sticky Header matching Figma U04 */}
+      <header className="sticky top-0 z-20 bg-[#1E2B3B] text-white border-b border-white/10 px-4 lg:px-8 py-3">
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="font-bold text-slate-900 truncate">
+            <h1 className="font-bold text-white truncate">
               {session.roomTitle}
             </h1>
             <div className="flex items-center gap-3 text-xs mt-0.5">
               {saveStatus === 'saving' && (
-                <span className="inline-flex items-center gap-1 text-indigo-600">
+                <span className="inline-flex items-center gap-1 text-indigo-300">
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   Đang lưu đáp án...
                 </span>
               )}
               {saveStatus === 'saved' && (
-                <span className="inline-flex items-center gap-1 text-emerald-600">
+                <span className="inline-flex items-center gap-1 text-emerald-400">
                   <Cloud className="w-3.5 h-3.5" />
                   Đã lưu tự động
                 </span>
               )}
               {saveStatus === 'offline' && (
-                <span className="inline-flex items-center gap-1 text-amber-600 font-medium">
+                <span className="inline-flex items-center gap-1 text-amber-300 font-medium">
                   <CloudOff className="w-3.5 h-3.5" />
                   Đang offline – đã lưu tạm trên máy
                 </span>
               )}
               {saveStatus === 'error' && (
-                <span className="inline-flex items-center gap-1 text-red-600">
+                <span className="inline-flex items-center gap-1 text-red-400">
                   <AlertCircle className="w-3.5 h-3.5" />
                   Lỗi lưu, sẽ tự thử lại
                 </span>
@@ -222,25 +222,25 @@ export default function ExamAttemptPage() {
             <div
               className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 font-mono text-base font-bold border ${
                 isCritical
-                  ? 'bg-red-50 text-red-700 border-red-300 animate-pulse'
+                  ? 'bg-red-950/90 text-red-300 border-red-400 animate-pulse'
                   : isWarning
-                    ? 'bg-amber-50 text-amber-700 border-amber-300'
-                    : 'bg-slate-50 text-slate-900 border-slate-200'
+                    ? 'bg-amber-950/80 text-amber-300 border-amber-400'
+                    : 'bg-[#0F172A] text-[#F7B764] border-[#F7B764]/80'
               }`}
             >
               <Clock className="w-4 h-4" />
               {formattedTime}
             </div>
 
-            <div className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700">
-              <ShieldAlert className="w-4 h-4 text-amber-500" />
+            <div className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-xs font-semibold text-slate-200">
+              <ShieldAlert className="w-4 h-4 text-[#F7B764]" />
               Vi phạm: {session.violationCount}/{session.maxViolations}
             </div>
 
             <button
               onClick={() => setShowSubmitModal(true)}
               disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] hover:bg-indigo-500 text-white text-sm font-bold px-4 py-2 shadow-sm transition"
             >
               <Send className="w-4 h-4" />
               Nộp bài
