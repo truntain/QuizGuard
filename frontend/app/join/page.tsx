@@ -29,7 +29,7 @@ export default function JoinRoomPage() {
   const [error, setError] = useState<string | null>(null);
 
   // Form đăng nhập nhanh dự phòng khi TV3 chưa hoàn tất trang /login
-  const [email, setEmail] = useState('sv1@gmail.com');
+  const [email, setEmail] = useState('sv1@sis.hust.edu.vn');
   const [password, setPassword] = useState('123456');
   const [loginLoading, setLoginLoading] = useState(false);
 
@@ -94,10 +94,10 @@ export default function JoinRoomPage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+    <main className="min-h-screen bg-[#F7F6F2] flex items-center justify-center p-4">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-[#E5E2DC] p-8">
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-[#0E5A64] text-white flex items-center justify-center">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div>
@@ -128,7 +128,7 @@ export default function JoinRoomPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0E5A64]"
               />
             </div>
 
@@ -141,7 +141,7 @@ export default function JoinRoomPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0E5A64]"
               />
             </div>
 
@@ -155,7 +155,7 @@ export default function JoinRoomPage() {
             <button
               type="submit"
               disabled={loginLoading}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold py-2.5 transition"
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#0E5A64] hover:bg-[#09444C] disabled:opacity-60 text-white font-semibold py-2.5 transition"
             >
               <LogIn className="w-4 h-4" />
               {loginLoading ? 'Đang đăng nhập...' : 'Đăng nhập để vào thi'}
@@ -164,7 +164,7 @@ export default function JoinRoomPage() {
         ) : (
           <form onSubmit={handleJoin} className="space-y-5">
             {user && (
-              <div className="rounded-xl bg-slate-50 border border-slate-200 px-4 py-2.5 text-sm text-slate-700 flex items-center justify-between">
+              <div className="rounded-xl bg-[#F7F6F2] border border-[#E5E2DC] px-4 py-2.5 text-sm text-slate-700 flex items-center justify-between">
                 <span>
                   Thí sinh: <strong>{user.fullName}</strong>
                 </span>
@@ -196,7 +196,7 @@ export default function JoinRoomPage() {
                     setPin(e.target.value.replace(/\D/g, '').slice(0, 6))
                   }
                   autoFocus
-                  className="w-full rounded-xl border border-slate-300 pl-11 pr-4 py-3.5 text-center text-2xl font-mono tracking-[0.4em] text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="w-full rounded-xl border border-slate-300 pl-11 pr-4 py-3.5 text-center text-2xl font-mono tracking-[0.4em] text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0E5A64]"
                 />
               </div>
             </div>
@@ -211,7 +211,7 @@ export default function JoinRoomPage() {
             <button
               type="submit"
               disabled={loading || pin.length !== 6}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold py-3 transition"
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#0E5A64] hover:bg-[#09444C] disabled:opacity-50 text-white font-semibold py-3 transition"
             >
               {loading ? 'Đang kiểm tra mã PIN...' : 'Vào phòng chờ'}
               <ArrowRight className="w-4 h-4" />

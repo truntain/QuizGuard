@@ -28,7 +28,7 @@ import type { RoomListItem } from '@/types/room';
 const STATUS_BADGE: Record<RoomStatus, { label: string; className: string }> = {
   draft: {
     label: 'Nháp',
-    className: 'bg-slate-100 text-slate-700 border-slate-200',
+    className: 'bg-[#EFECE6] text-slate-700 border-[#E5E2DC]',
   },
   scheduled: {
     label: 'Đã lên lịch',
@@ -44,7 +44,7 @@ const STATUS_BADGE: Record<RoomStatus, { label: string; className: string }> = {
   },
   published: {
     label: 'Đã công bố điểm',
-    className: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    className: 'bg-[#E6F4F4] text-[#0E5A64] border-[#B8DFDF]',
   },
   cancelled: {
     label: 'Đã hủy',
@@ -62,7 +62,7 @@ export default function TeacherRoomsPage() {
   const [copiedPin, setCopiedPin] = useState<string | null>(null);
 
   // Đăng nhập nhanh dự phòng cho GV khi TV3 chưa hoàn tất trang /login
-  const [email, setEmail] = useState('teacher@gmail.com');
+  const [email, setEmail] = useState('teacher@hust.edu.vn');
   const [password, setPassword] = useState('123456');
   const [loginLoading, setLoginLoading] = useState(false);
 
@@ -154,10 +154,10 @@ export default function TeacherRoomsPage() {
 
   if (!loading && !isAuthed) {
     return (
-      <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <main className="min-h-screen bg-[#F7F6F2] flex items-center justify-center p-4">
         <form
           onSubmit={handleQuickLogin}
-          className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm p-8 space-y-4"
+          className="w-full max-w-md bg-white rounded-2xl border border-[#E5E2DC] shadow-sm p-8 space-y-4"
         >
           <h1 className="text-xl font-bold text-slate-900">
             Đăng nhập Giảng viên
@@ -197,7 +197,7 @@ export default function TeacherRoomsPage() {
           <button
             type="submit"
             disabled={loginLoading}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold py-2.5"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0E5A64] hover:bg-[#09444C] disabled:opacity-60 text-white font-semibold py-2.5"
           >
             <LogIn className="w-4 h-4" />
             {loginLoading ? 'Đang đăng nhập...' : 'Đăng nhập'}
@@ -208,7 +208,7 @@ export default function TeacherRoomsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 lg:p-8">
+    <div className="min-h-screen bg-[#F7F6F2] p-6 lg:p-8">
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -223,14 +223,14 @@ export default function TeacherRoomsPage() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => void loadRooms()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 px-3.5 py-2.5 text-sm font-medium"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E2DC] bg-white hover:bg-[#F7F6F2] text-slate-700 px-3.5 py-2.5 text-sm font-medium"
             >
               <RefreshCw className="w-4 h-4" />
               Làm mới
             </button>
             <Link
               href="/teacher/rooms/new"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 text-sm font-semibold shadow-sm"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E5A64] hover:bg-[#09444C] text-white px-4 py-2.5 text-sm font-semibold shadow-sm"
             >
               <Plus className="w-4 h-4" />
               Tạo phòng thi mới
@@ -246,11 +246,11 @@ export default function TeacherRoomsPage() {
         )}
 
         {loading ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-sm text-slate-500">
+          <div className="bg-white rounded-2xl border border-[#E5E2DC] p-12 text-center text-sm text-slate-500">
             Đang tải danh sách phòng thi...
           </div>
         ) : rooms.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
+          <div className="bg-white rounded-2xl border border-[#E5E2DC] p-12 text-center space-y-3">
             <p className="text-slate-700 font-semibold">
               Chưa có phòng thi nào được tạo
             </p>
@@ -260,7 +260,7 @@ export default function TeacherRoomsPage() {
             </p>
             <Link
               href="/teacher/rooms/new"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 text-sm font-semibold"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E5A64] hover:bg-[#09444C] text-white px-4 py-2.5 text-sm font-semibold"
             >
               <Plus className="w-4 h-4" />
               Tạo phòng đầu tiên
@@ -275,7 +275,7 @@ export default function TeacherRoomsPage() {
               return (
                 <div
                   key={room.id}
-                  className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                  className="bg-white rounded-2xl border border-[#E5E2DC] p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                 >
                   <div className="space-y-2 min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -294,7 +294,7 @@ export default function TeacherRoomsPage() {
                         type="button"
                         onClick={() => void copyPin(room.pin)}
                         title="Sao chép mã PIN"
-                        className="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg transition"
+                        className="inline-flex items-center gap-1.5 font-mono font-bold text-[#0E5A64] bg-[#E6F4F4] hover:bg-[#D5ECEC] px-2.5 py-1 rounded-lg transition"
                       >
                         PIN: {room.pin}
                         <Copy className="w-3.5 h-3.5" />
@@ -343,7 +343,7 @@ export default function TeacherRoomsPage() {
                       room.status === 'open') && (
                       <Link
                         href={`/teacher/rooms/${room.id}/present`}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 text-xs font-semibold"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E5A64] hover:bg-[#09444C] text-white px-3.5 py-2 text-xs font-semibold"
                       >
                         <MonitorPlay className="w-3.5 h-3.5" />
                         Chiếu PIN / QR
@@ -359,7 +359,7 @@ export default function TeacherRoomsPage() {
                             )
                           }
                           disabled={busy}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-2 text-xs font-semibold"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E2DC] hover:bg-[#F7F6F2] text-slate-700 px-3 py-2 text-xs font-semibold"
                         >
                           <PlusCircle className="w-3.5 h-3.5" />
                           +10 phút
@@ -367,7 +367,7 @@ export default function TeacherRoomsPage() {
 
                         <Link
                           href={`/teacher/rooms/${room.id}/monitor`}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-2 text-xs font-semibold"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#B8DFDF] bg-[#E6F4F4] hover:bg-[#D5ECEC] text-[#0E5A64] px-3 py-2 text-xs font-semibold"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           Giám sát
@@ -396,7 +396,7 @@ export default function TeacherRoomsPage() {
                           )
                         }
                         disabled={busy}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white px-3.5 py-2 text-xs font-semibold"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E5A64] hover:bg-[#09444C] disabled:opacity-50 text-white px-3.5 py-2 text-xs font-semibold"
                       >
                         <Send className="w-3.5 h-3.5" />
                         Công bố điểm
@@ -407,7 +407,7 @@ export default function TeacherRoomsPage() {
                       room.status === 'published') && (
                       <Link
                         href={`/teacher/rooms/${room.id}/results`}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-2 text-xs font-semibold"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E2DC] hover:bg-[#F7F6F2] text-slate-700 px-3 py-2 text-xs font-semibold"
                       >
                         <BarChart3 className="w-3.5 h-3.5" />
                         Phổ điểm & Kết quả

@@ -73,8 +73,8 @@ export default function ExamLobbyPage() {
 
   if (!joinData) {
     return (
-      <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4">
+      <main className="min-h-screen bg-[#F7F6F2] flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-2xl border border-[#E5E2DC] p-8 text-center space-y-4">
           <AlertTriangle className="w-10 h-10 text-amber-500 mx-auto" />
           <h1 className="text-lg font-bold text-slate-900">
             Chưa có thông tin phòng chờ
@@ -84,7 +84,7 @@ export default function ExamLobbyPage() {
           </p>
           <button
             onClick={() => router.push('/join')}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 text-sm font-semibold"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0E5A64] hover:bg-[#09444C] text-white px-5 py-2.5 text-sm font-semibold"
           >
             <ArrowLeft className="w-4 h-4" />
             Quay lại nhập mã PIN
@@ -101,9 +101,9 @@ export default function ExamLobbyPage() {
   const canStart = room.status === 'open' && !isSubmitted;
 
   return (
-    <main className="min-h-screen bg-slate-50 py-10 px-4">
-      <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div className="bg-indigo-600 text-white px-6 py-5">
+    <main className="min-h-screen bg-[#F7F6F2] py-10 px-4">
+      <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-[#E5E2DC] overflow-hidden">
+        <div className="bg-[#0E5A64] text-white px-6 py-5">
           <p className="text-xs uppercase tracking-wider text-indigo-200 font-semibold">
             Phòng chờ & Nội quy thi
           </p>
@@ -158,9 +158,9 @@ export default function ExamLobbyPage() {
             </div>
           )}
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 space-y-3">
+          <div className="rounded-xl border border-[#E5E2DC] bg-[#F7F6F2] p-5 space-y-3">
             <div className="flex items-center gap-2 text-slate-900 font-semibold">
-              <ShieldAlert className="w-5 h-5 text-indigo-600" />
+              <ShieldAlert className="w-5 h-5 text-[#0E5A64]" />
               Nội quy giám sát tự động (QuizGuard)
             </div>
             <ul className="space-y-2 text-sm text-slate-700 list-disc pl-5">
@@ -202,7 +202,7 @@ export default function ExamLobbyPage() {
                 type="checkbox"
                 checked={agreed}
                 onChange={(e) => setAgreed(e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                className="mt-1 h-4 w-4 rounded border-slate-300 text-[#0E5A64] focus:ring-[#0E5A64]"
               />
               <span className="text-sm text-slate-700">
                 Tôi đã đọc kỹ nội quy phòng thi, hiểu rằng hành vi rời trang sẽ
@@ -224,7 +224,7 @@ export default function ExamLobbyPage() {
               <button
                 onClick={handleStartExam}
                 disabled={!agreed || starting}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold px-6 py-3 transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0E5A64] hover:bg-[#09444C] disabled:opacity-50 text-white font-semibold px-6 py-3 transition"
               >
                 {room.proctorConfig.requireFullscreen ? (
                   <Maximize2 className="w-4 h-4" />

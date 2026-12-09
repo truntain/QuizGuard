@@ -1,26 +1,35 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --qg-canvas: #F7F6F2;
+  --qg-exam-canvas: #EFECE6;
+  --qg-surface: #FFFFFF;
+  --qg-border: #E5E2DC;
+  --qg-ink: #141D20;
+  --qg-ink-secondary: #4A5A60;
+  --qg-ink-muted: #64747A;
+  --qg-teal: #0E5A64;
+  --qg-teal-hover: #09444C;
+  --qg-teal-soft: #E6F4F4;
+  --qg-teal-border: #B8DFDF;
+  --qg-copper: #D95D39;
+  --qg-copper-hover: #BF4B29;
+  --qg-copper-soft: #FDF0EC;
+  --qg-copper-border: #F5C9BC;
+  --qg-projector-bg: #071A1E;
+  --qg-projector-card: #0E2B31;
+  --qg-mint: #5EEAD4;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-background: var(--qg-canvas);
+  --color-foreground: var(--qg-ink);
+  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--qg-canvas);
+  color: var(--qg-ink);
+  font-family: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
 }

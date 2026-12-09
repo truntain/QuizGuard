@@ -81,7 +81,7 @@ export default function NewRoomPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4">
+    <div className="min-h-screen bg-[#F7F6F2] py-8 px-4">
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -100,7 +100,7 @@ export default function NewRoomPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6"
+          className="bg-white rounded-2xl border border-[#E5E2DC] shadow-sm p-6 space-y-6"
         >
           {/* Thông tin cơ bản */}
           <div className="space-y-4">
@@ -117,7 +117,7 @@ export default function NewRoomPage() {
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#0E5A64]"
               />
             </div>
 
@@ -200,7 +200,7 @@ export default function NewRoomPage() {
                   type="checkbox"
                   checked={openImmediately}
                   onChange={(e) => setOpenImmediately(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  className="h-4 w-4 rounded border-slate-300 text-[#0E5A64]"
                 />
                 Mở phòng thi ngay sau khi tạo để sinh viên có thể vào thi luôn
               </label>
@@ -219,7 +219,7 @@ export default function NewRoomPage() {
                   type="checkbox"
                   checked={shuffleQuestions}
                   onChange={(e) => setShuffleQuestions(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  className="h-4 w-4 rounded border-slate-300 text-[#0E5A64]"
                 />
                 Xáo trộn thứ tự câu hỏi theo từng SV
               </label>
@@ -229,7 +229,7 @@ export default function NewRoomPage() {
                   type="checkbox"
                   checked={shuffleOptions}
                   onChange={(e) => setShuffleOptions(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  className="h-4 w-4 rounded border-slate-300 text-[#0E5A64]"
                 />
                 Xáo trộn thứ tự đáp án A/B/C/D
               </label>
@@ -256,7 +256,7 @@ export default function NewRoomPage() {
           {/* Cấu hình chống gian lận */}
           <div className="space-y-4">
             <h2 className="text-base font-bold text-slate-900 border-b border-slate-100 pb-2 flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-indigo-600" />
+              <ShieldCheck className="w-5 h-5 text-[#0E5A64]" />
               3. Cấu hình Giám sát chống gian lận (QuizGuard)
             </h2>
 
@@ -266,7 +266,7 @@ export default function NewRoomPage() {
                   type="checkbox"
                   checked={requireFullscreen}
                   onChange={(e) => setRequireFullscreen(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  className="h-4 w-4 rounded border-slate-300 text-[#0E5A64]"
                 />
                 Bắt buộc Toàn màn hình (Fullscreen)
               </label>
@@ -275,7 +275,7 @@ export default function NewRoomPage() {
                   type="checkbox"
                   checked={detectTab}
                   onChange={(e) => setDetectTab(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  className="h-4 w-4 rounded border-slate-300 text-[#0E5A64]"
                 />
                 Phát hiện chuyển tab / mất focus
               </label>
@@ -284,7 +284,7 @@ export default function NewRoomPage() {
                   type="checkbox"
                   checked={blockCopy}
                   onChange={(e) => setBlockCopy(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  className="h-4 w-4 rounded border-slate-300 text-[#0E5A64]"
                 />
                 Chặn Copy / Paste / Chuột phải
               </label>
@@ -293,7 +293,7 @@ export default function NewRoomPage() {
                   type="checkbox"
                   checked={blockShortcut}
                   onChange={(e) => setBlockShortcut(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  className="h-4 w-4 rounded border-slate-300 text-[#0E5A64]"
                 />
                 Chặn phím tắt (F12, Ctrl+C/V/U...)
               </label>
@@ -345,14 +345,14 @@ export default function NewRoomPage() {
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
             <Link
               href="/teacher/rooms"
-              className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-xl border border-[#E5E2DC] px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-[#F7F6F2]"
             >
               Hủy
             </Link>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold px-6 py-2.5 text-sm"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0E5A64] hover:bg-[#09444C] disabled:opacity-60 text-white font-semibold px-6 py-2.5 text-sm"
             >
               <Save className="w-4 h-4" />
               {submitting ? 'Đang tạo phòng...' : 'Tạo phòng & Sinh mã PIN'}

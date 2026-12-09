@@ -34,8 +34,8 @@ export default function ExamSubmittedPage() {
   }, [isClient, roomId]);
 
   return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center space-y-6">
+    <main className="min-h-screen bg-[#F7F6F2] flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-sm border border-[#E5E2DC] p-8 text-center space-y-6">
         <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
           <CheckCircle2 className="w-9 h-9" />
         </div>
@@ -50,14 +50,14 @@ export default function ExamSubmittedPage() {
         </div>
 
         {result && (
-          <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-3 text-sm">
+          <div className="rounded-xl bg-[#F7F6F2] border border-[#E5E2DC] p-4 space-y-3 text-sm">
             {result.score !== undefined ? (
               <div className="flex flex-col items-center py-2">
                 <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-slate-500 font-semibold">
-                  <Award className="w-4 h-4 text-indigo-600" />
+                  <Award className="w-4 h-4 text-[#0E5A64]" />
                   Điểm số của bạn
                 </span>
-                <span className="text-4xl font-extrabold text-indigo-600 mt-1">
+                <span className="text-4xl font-extrabold text-[#0E5A64] mt-1">
                   {result.score} / 10
                 </span>
                 {result.correctCount !== undefined && (
@@ -72,7 +72,7 @@ export default function ExamSubmittedPage() {
               </p>
             )}
 
-            <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+            <div className="pt-3 border-t border-[#E5E2DC] flex items-center justify-between text-xs text-slate-500">
               <span className="inline-flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" />
                 Thời điểm nộp:
@@ -89,14 +89,14 @@ export default function ExamSubmittedPage() {
         <div className="flex flex-col sm:flex-row gap-3">
           <button
             onClick={() => router.push('/join')}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 text-sm transition"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0E5A64] hover:bg-[#09444C] text-white font-semibold py-2.5 text-sm transition"
           >
             <KeyRound className="w-4 h-4" />
             Vào phòng thi khác
           </button>
           <button
             onClick={() => router.push('/')}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium py-2.5 text-sm transition"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-[#E5E2DC] hover:bg-[#F7F6F2] text-slate-700 font-medium py-2.5 text-sm transition"
           >
             <Home className="w-4 h-4" />
             Trang chủ

@@ -126,7 +126,7 @@ export default function PresentRoomPinPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+      <main className="min-h-screen bg-[#071A1E] text-white flex items-center justify-center">
         Đang tải màn hình trình chiếu mã PIN...
       </main>
     );
@@ -134,13 +134,13 @@ export default function PresentRoomPinPage() {
 
   if (error || !room) {
     return (
-      <main className="min-h-screen bg-slate-950 text-white flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center space-y-4">
+      <main className="min-h-screen bg-[#071A1E] text-white flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-[#0E2B31] border border-slate-800 rounded-2xl p-8 text-center space-y-4">
           <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
           <p className="text-sm text-slate-300">{error}</p>
           <Link
             href="/teacher/rooms"
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-5 py-2.5 text-sm font-semibold"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0E5A64] hover:bg-[#E6F4F4]0 px-5 py-2.5 text-sm font-semibold"
           >
             <ArrowLeft className="w-4 h-4" />
             Quay lại danh sách phòng
@@ -151,7 +151,7 @@ export default function PresentRoomPinPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 text-white flex flex-col justify-between p-6 lg:p-10">
+    <main className="min-h-screen bg-[#071A1E] text-white flex flex-col justify-between p-6 lg:p-10">
       {/* Top Bar */}
       <div className="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-4">
         <Link
@@ -177,7 +177,7 @@ export default function PresentRoomPinPage() {
             <>
               <Link
                 href={`/teacher/rooms/${room.id}/monitor`}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 px-4 py-2 text-sm font-semibold"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0E5A64] hover:bg-[#E6F4F4]0 px-4 py-2 text-sm font-semibold"
               >
                 <Eye className="w-4 h-4" />
                 Dashboard Giám sát
@@ -198,7 +198,7 @@ export default function PresentRoomPinPage() {
       {/* Center Projection Content */}
       <div className="max-w-5xl w-full mx-auto my-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-          <div className="inline-flex items-center gap-2 rounded-full bg-indigo-500/20 border border-indigo-400/30 px-4 py-1.5 text-sm font-medium text-indigo-200">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#E6F4F4]0/20 border border-indigo-400/30 px-4 py-1.5 text-sm font-medium text-indigo-200">
             Trạng thái:{' '}
             <strong className="uppercase">{room.status}</strong>
           </div>
@@ -207,11 +207,11 @@ export default function PresentRoomPinPage() {
             {room.title}
           </h1>
 
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 inline-block w-full">
+          <div className="bg-[#0E2B31] border border-slate-800 rounded-3xl p-8 inline-block w-full">
             <p className="text-xs uppercase tracking-widest text-slate-400 font-semibold mb-3">
               Mã PIN tham gia phòng thi
             </p>
-            <div className="text-6xl sm:text-8xl font-mono font-black tracking-[0.22em] text-indigo-400 select-all">
+            <div className="text-6xl sm:text-8xl font-mono font-black tracking-[0.22em] text-[#5EEAD4] select-all">
               {room.pin}
             </div>
             <div className="flex flex-wrap justify-center lg:justify-start gap-3 mt-6">
@@ -242,7 +242,7 @@ export default function PresentRoomPinPage() {
 
           <div className="flex flex-wrap justify-center lg:justify-start gap-6 text-slate-300 text-base">
             <span className="inline-flex items-center gap-2">
-              <Clock className="w-5 h-5 text-indigo-400" />
+              <Clock className="w-5 h-5 text-[#5EEAD4]" />
               Thời lượng: <strong>{room.durationMinutes} phút</strong>
             </span>
             <span className="inline-flex items-center gap-2">
