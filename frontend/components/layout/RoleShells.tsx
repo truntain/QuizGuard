@@ -104,17 +104,23 @@ function StudentShellInner({ actions, children }: RoleShellProps) {
 
           <div className="flex items-center gap-3">
             {actions}
-            <div className="hidden items-center gap-2.5 sm:flex">
+            <Link
+              href="/profile"
+              title="Xem & chỉnh sửa hồ sơ cá nhân"
+              className="hidden items-center gap-2.5 rounded-xl px-2 py-1 transition hover:bg-white/10 sm:flex"
+            >
               <div className="text-right">
                 <p className="text-xs font-bold text-white">
-                  {user?.fullName ?? 'Trần Thị Mai'}
+                  {user?.fullName ?? 'Hồ sơ cá nhân'}
                 </p>
-                <p className="font-mono text-[11px] text-slate-400">MSSV 20235001</p>
+                <p className="font-mono text-[11px] text-slate-400">
+                  {user?.studentCode ? `MSSV ${user.studentCode}` : 'Xem chi tiết →'}
+                </p>
               </div>
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F7B764] font-mono text-xs font-bold text-[#1E2B3B]">
-                TM
+                SV
               </div>
-            </div>
+            </Link>
             <button
               type="button"
               onClick={handleLogout}
@@ -220,17 +226,21 @@ function TeacherShellInner({ title, subtitle, actions, children }: RoleShellProp
         </nav>
 
         <div className="border-t border-white/10 p-4">
-          <div className="mb-3 flex items-center gap-3 rounded-xl bg-[#0F172A]/60 p-2.5">
+          <Link
+            href="/profile"
+            title="Xem & chỉnh sửa hồ sơ cá nhân"
+            className="mb-3 flex items-center gap-3 rounded-xl bg-[#0F172A]/60 p-2.5 transition hover:bg-[#0F172A]"
+          >
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F7B764] font-mono text-xs font-bold text-[#1E2B3B]">
               GV
             </div>
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-white">
-                {user?.fullName ?? 'TS. Nguyễn Văn Hùng'}
+                {user?.fullName ?? 'Hồ sơ Giảng viên'}
               </p>
-              <p className="truncate text-[11px] text-slate-400">Giảng viên · SOICT</p>
+              <p className="truncate text-[11px] text-[#F7B764]">Xem hồ sơ cá nhân →</p>
             </div>
-          </div>
+          </Link>
           <div className="flex items-center justify-between px-1 text-xs text-slate-400">
             <Link href="/login" className="font-medium transition hover:text-[#F7B764]">Đổi tài khoản</Link>
             <button type="button" onClick={handleLogout} className="inline-flex items-center gap-1 transition hover:text-red-400">
@@ -359,14 +369,18 @@ function AdminShellInner({ title, subtitle, actions, children }: RoleShellProps)
               >
                 Đổi tài khoản
               </Link>
-              <div className="flex items-center gap-2">
+              <Link
+                href="/profile"
+                title="Xem & chỉnh sửa hồ sơ cá nhân"
+                className="flex items-center gap-2 rounded-xl px-2 py-1 transition hover:bg-white/10"
+              >
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F7B764] font-mono text-xs font-bold text-[#1E2B3B]">
                   AD
                 </div>
                 <span className="hidden text-xs font-semibold text-white sm:inline">
-                  {user?.fullName ?? 'Admin'}
+                  {user?.fullName ?? 'Hồ sơ Admin'}
                 </span>
-              </div>
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}

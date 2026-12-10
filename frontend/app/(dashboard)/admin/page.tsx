@@ -1,84 +1,165 @@
 'use client';
 
 import {
+  AlertCircle,
   CheckCircle2,
   Cpu,
   Database,
-  ShieldAlert,
+  Loader2,
   ShieldCheck,
-  TrendingUp,
   Wifi,
 } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AdminShell } from '@/components/layout/RoleShells';
-
-const MONTHLY_USERS = [
-  { m: 'T1', v: 180 },
-  { m: 'T2', v: 240 },
-  { m: 'T3', v: 310 },
-  { m: 'T4', v: 390 },
-  { m: 'T5', v: 460 },
-  { m: 'T6', v: 520 },
-  { m: 'T7', v: 640 },
-  { m: 'T8', v: 760 },
-  { m: 'T9', v: 890 },
-  { m: 'T10', v: 1020 },
-  { m: 'T11', v: 1140 },
-  { m: 'T12', v: 1248 },
-];
-
-const AUDIT_LOGS = [
-  { ts: '15:37:12', msg: 'Rate Limiter chặn IP 127.0.0.1 vượt 5 lần đăng nhập/phút', level: 'warn' },
-  { ts: '14:22:05', msg: 'TS. Nguyễn Văn Hùng mở phòng thi PIN 482913 (IT4409)', level: 'info' },
-  { ts: '13:10:44', msg: 'Admin khóa tài khoản sv2@sis.hust.edu.vn do vi phạm nhiều lần', level: 'danger' },
-];
+import { getApiErrorMessage } from '@/lib/api';
+import { examService } from '@/services/exam.service';
+import {
+  type AdminStatsResponse,
+  type ProfileUser,
+  userAdminService,
+} from '@/services/user-admin.service';
 
 export default function AdminDashboardPage() {
-  const [pendingTeachers, setPendingTeachers] = useState([
-    { id: 1, name: 'PGS.TS. Phạm Văn Long', email: 'long.pv@hust.edu.vn', dept: 'Khoa Khoa học Máy tính', date: 'Hôm nay, 10:15' },
-    { id: 2, name: 'ThS. Nguyễn Lan Anh', email: 'lananh.nt@hust.edu.vn', dept: 'Khoa Kỹ thuật Máy tính', date: 'Hôm qua, 16:40' },
-  ]);
+  const [stats, setStats] = useState<AdminStatsResponse | null>(null);
+  const [pendingTeachers, setPendingTeachers] = useState<ProfileUser[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isAuthed, setIsAuthed] = useState(true);
+  const [actionId, setActionId] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  const maxV = 1300;
-  const chartW = 480;
-  const chartH = 180;
-  const points = MONTHLY_USERS.map((d, i) => {
-    const x = (i / (MONTHLY_USERS.length - 1)) * chartW;
-    const y = chartH - (d.v / maxV) * chartH;
-    return `${x},${y}`;
-  }).join(' ');
-  const areaPath = `M 0,${chartH} L ${points} L ${chartW},${chartH} Z`;
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const ok = await examService.ensureAuthenticated();
+      setIsAuthed(ok);
+      if (!ok) {
+        setLoading(false);
+        return;
+      }
+
+      const [statsRes, pendingRes] = await Promise.all([
+        userAdminService.getAdminStats(),
+        userAdminService.listAdminUsers({
+          role: 'teacher',
+          status: 'pending',
+          limit: 10,
+        }),
+      ]);
+      setStats(statsRes);
+      setPendingTeachers(pendingRes.data);
+    } catch (err) {
+      setError(
+        getApiErrorMessage(
+          err,
+          'Không thể tải dữ liệu Admin. Hãy đăng nhập bằng tài khoản admin@quizguard.vn.',
+        ),
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadDashboard();
+  }, [loadDashboard]);
+
+  const handleTeacherAction = async (
+    id: number,
+    status: 'active' | 'locked',
+  ) => {
+    setActionId(id);
+    setError(null);
+    setNotice(null);
+    try {
+      await userAdminService.updateAdminUser(id, { status });
+      setNotice(
+        status === 'active'
+          ? 'Đã duyệt tài khoản Giảng viên thành công!'
+          : 'Đã từ chối / khóa tài khoản.',
+      );
+      await loadDashboard();
+    } catch (err) {
+      setError(getApiErrorMessage(err, 'Thao tác thất bại.'));
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  const totalUsers = stats?.users.total ?? 0;
+  const studentPct = totalUsers
+    ? Math.round(((stats?.users.byRole.student ?? 0) / totalUsers) * 100)
+    : 0;
+  const teacherPct = totalUsers
+    ? Math.round(((stats?.users.byRole.teacher ?? 0) / totalUsers) * 100)
+    : 0;
+  const adminPct = totalUsers ? Math.max(0, 100 - studentPct - teacherPct) : 0;
 
   return (
     <AdminShell
       title="Trung tâm Vận hành & Phê duyệt Hệ thống"
-      subtitle="Giám sát trạng thái hạ tầng, phê duyệt giảng viên (BR-12) và theo dõi nhật ký bảo mật"
+      subtitle="Dữ liệu thật từ /api/admin/stats & /api/admin/users"
     >
       <div className="space-y-6">
-        {/* SIGNATURE ADMIN FEATURE: System Health & Security Telemetry Strip */}
+        {!isAuthed && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+            <span>
+              Vui lòng đăng nhập bằng tài khoản Admin (
+              <strong className="font-mono">admin@quizguard.vn</strong>) để xem
+              thống kê thật.
+            </span>
+            <Link
+              href="/login"
+              className="rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white hover:bg-[#4338CA]"
+            >
+              Đăng nhập ngay
+            </Link>
+          </div>
+        )}
+
+        {error && (
+          <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {notice && (
+          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <span>{notice}</span>
+          </div>
+        )}
+
+        {/* System Telemetry Strip */}
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             {
-              name: 'PostgreSQL 18',
-              status: 'Healthy · 14 bảng',
-              detail: 'Latency 4ms · Prisma ORM',
-              icon: <Database className="h-4 w-4 text-[#15803D]" />,
-              badge: 'ONLINE',
+              name: 'Tổng người dùng',
+              status: stats ? `${stats.users.total} tài khoản` : '—',
+              detail: stats
+                ? `${stats.users.pendingTeachers} GV đang chờ duyệt`
+                : 'Đang tải...',
+              icon: <Database className="h-4 w-4 text-emerald-600" />,
+              badge: 'DB LIVE',
             },
             {
-              name: 'Socket.IO Proctor',
-              status: '2 phòng đang live',
-              detail: '45 kết nối thí sinh ổn định',
+              name: 'Phòng thi hệ thống',
+              status: stats ? `${stats.rooms.total} phòng` : '—',
+              detail: stats ? `${stats.rooms.open} phòng đang mở` : 'Đang tải...',
               icon: <Wifi className="h-4 w-4 text-[#4F46E5]" />,
-              badge: 'ONLINE',
+              badge: 'ACTIVE',
             },
             {
-              name: 'Gemini AI Quota',
-              status: '412 / 1.000 lượt',
-              detail: '41.2% hạn mức tháng 12',
+              name: 'Lượt gọi AI',
+              status: stats ? `${stats.aiJobs.total} phiên AI` : '—',
+              detail: stats
+                ? `${stats.content.questions} câu hỏi · ${stats.content.exams} đề thi`
+                : 'Đang tải...',
               icon: <Cpu className="h-4 w-4 text-[#1E2B3B]" />,
-              badge: 'OK',
+              badge: 'AI',
             },
             {
               name: 'Helmet & Throttler',
@@ -90,214 +171,158 @@ export default function AdminDashboardPage() {
           ].map((sys) => (
             <div
               key={sys.name}
-              className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm"
+              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0F172A]">
+                <span className="inline-flex items-center gap-2 text-xs font-bold text-slate-900">
                   {sys.icon}
                   {sys.name}
                 </span>
-                <span className="rounded-full border border-[#BBF7D0] bg-[#ECFDF3] px-2 py-0.5 font-mono text-[10px] font-bold text-[#15803D]">
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-700">
                   {sys.badge}
                 </span>
               </div>
-              <p className="mt-2 font-mono text-sm font-bold text-[#0F172A]">
+              <p className="mt-2 font-mono text-sm font-bold text-slate-900">
                 {sys.status}
               </p>
-              <p className="mt-0.5 text-[11px] text-[#64748B]">{sys.detail}</p>
+              <p className="mt-0.5 text-[11px] text-slate-500">{sys.detail}</p>
             </div>
           ))}
         </section>
 
-        {/* 2-Column Operations Split: Left Priority Approval Inbox + Audit Log (7 cols) | Right Growth & Role Distribution (5 cols) */}
+        {/* Main 2-Col Split */}
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left: Approval Queue + Security Audit */}
-          <div className="space-y-6 lg:col-span-7">
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <h2 className="text-base font-bold text-[#0F172A]">
-                    Hàng đợi duyệt tài khoản Giảng viên ({pendingTeachers.length})
-                  </h2>
-                  <p className="text-xs text-[#64748B]">
-                    Giảng viên đăng ký mới ở trạng thái pending cho tới khi Admin duyệt
-                  </p>
-                </div>
-                <Link
-                  href="/admin/users"
-                  className="text-xs font-semibold text-[#1E2B3B] hover:underline"
-                >
-                  Tất cả người dùng →
-                </Link>
+          {/* Pending Teacher Queue */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">
+                  Hàng đợi duyệt tài khoản Giảng viên ({pendingTeachers.length})
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Giảng viên đăng ký mới ở trạng thái pending cho tới khi Admin
+                  duyệt
+                </p>
               </div>
-
-              {pendingTeachers.length === 0 ? (
-                <div className="rounded-xl border border-[#BBF7D0] bg-[#ECFDF3] p-4 text-xs font-semibold text-[#15803D]">
-                  Tất cả yêu cầu đăng ký Giảng viên đã được xử lý!
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {pendingTeachers.map((t) => (
-                    <div
-                      key={t.id}
-                      className="flex flex-col justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 sm:flex-row sm:items-center"
-                    >
-                      <div>
-                        <p className="text-sm font-bold text-[#0F172A]">{t.name}</p>
-                        <p className="mt-0.5 font-mono text-xs text-[#334155]">
-                          {t.email} · {t.dept}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-[#64748B]">
-                          Đăng ký: {t.date}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setPendingTeachers((prev) =>
-                              prev.filter((x) => x.id !== t.id),
-                            )
-                          }
-                          className="inline-flex items-center gap-1 rounded-xl bg-[#15803D] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#166534]"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          Phê duyệt
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setPendingTeachers((prev) =>
-                              prev.filter((x) => x.id !== t.id),
-                            )
-                          }
-                          className="rounded-xl border border-[#FECACA] bg-white px-3 py-2 text-xs font-semibold text-[#C81E1E] hover:bg-[#FEF2F2]"
-                        >
-                          Từ chối
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <Link
+                href="/admin/users"
+                className="text-xs font-semibold text-[#4F46E5] hover:underline"
+              >
+                Tất cả người dùng →
+              </Link>
             </div>
 
-            {/* Security Audit Log */}
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm">
-              <div className="mb-4 flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-[#1E2B3B]" />
-                <h2 className="text-base font-bold text-[#0F172A]">
-                  Nhật ký bảo mật &amp; Hoạt động gần đây
-                </h2>
+            {loading ? (
+              <div className="flex items-center gap-2 py-8 text-xs text-slate-500">
+                <Loader2 className="h-4 w-4 animate-spin text-[#4F46E5]" />
+                Đang tải danh sách chờ duyệt...
               </div>
-              <div className="space-y-2.5">
-                {AUDIT_LOGS.map((log, i) => (
+            ) : pendingTeachers.length === 0 ? (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-700">
+                Hiện không có tài khoản Giảng viên nào đang chờ duyệt.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {pendingTeachers.map((t) => (
                   <div
-                    key={i}
-                    className="flex items-start gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-xs"
+                    key={t.id}
+                    className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center"
                   >
-                    <span className="shrink-0 font-mono font-bold text-[#64748B]">
-                      {log.ts}
-                    </span>
-                    <span className="text-[#0F172A]">{log.msg}</span>
+                    <div>
+                      <p className="text-sm font-bold text-slate-900">
+                        {t.fullName}
+                      </p>
+                      <p className="mt-0.5 font-mono text-xs text-slate-600">
+                        {t.email}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 gap-2">
+                      <button
+                        type="button"
+                        disabled={actionId === t.id}
+                        onClick={() => void handleTeacherAction(t.id, 'active')}
+                        className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Phê duyệt
+                      </button>
+                      <button
+                        type="button"
+                        disabled={actionId === t.id}
+                        onClick={() => void handleTeacherAction(t.id, 'locked')}
+                        className="rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                      >
+                        Từ chối
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
-            </div>
+            )}
           </div>
 
-          {/* Right: Growth Chart + Role Stacked Distribution */}
-          <div className="space-y-6 lg:col-span-5">
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <h2 className="text-base font-bold text-[#0F172A]">
-                    Tăng trưởng tài khoản (1.248)
-                  </h2>
-                  <p className="text-xs text-[#64748B]">12 tháng gần nhất</p>
+          {/* Role Distribution */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5">
+            <h2 className="text-base font-bold text-slate-900">
+              Cơ cấu người dùng trong Database
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Cập nhật trực tiếp từ PostgreSQL
+            </p>
+            <div className="mt-5 flex h-3.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="bg-[#4F46E5]"
+                style={{ width: `${studentPct}%` }}
+              />
+              <div
+                className="bg-emerald-600"
+                style={{ width: `${teacherPct}%` }}
+              />
+              <div
+                className="bg-amber-500"
+                style={{ width: `${adminPct}%` }}
+              />
+            </div>
+            <div className="mt-5 space-y-2.5 text-xs">
+              {[
+                {
+                  label: 'Sinh viên (student)',
+                  count: stats?.users.byRole.student ?? 0,
+                  pct: `${studentPct}%`,
+                  dot: 'bg-[#4F46E5]',
+                },
+                {
+                  label: 'Giảng viên (teacher)',
+                  count: stats?.users.byRole.teacher ?? 0,
+                  pct: `${teacherPct}%`,
+                  dot: 'bg-emerald-600',
+                },
+                {
+                  label: 'Quản trị viên (admin)',
+                  count: stats?.users.byRole.admin ?? 0,
+                  pct: `${adminPct}%`,
+                  dot: 'bg-amber-500',
+                },
+              ].map((r) => (
+                <div key={r.label} className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-slate-600">
+                    <span className={`h-2.5 w-2.5 rounded-full ${r.dot}`} />
+                    {r.label}
+                  </span>
+                  <span className="font-mono font-bold text-slate-900">
+                    {r.count} ({r.pct})
+                  </span>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF3] px-2.5 py-1 font-mono text-xs font-bold text-[#15803D]">
-                  <TrendingUp className="h-3.5 w-3.5" />
-                  +12.5%
-                </span>
-              </div>
-
-              <svg
-                viewBox={`0 0 ${chartW} ${chartH + 24}`}
-                className="h-44 w-full"
-              >
-                <defs>
-                  <linearGradient id="copperArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#1E2B3B" stopOpacity="0.28" />
-                    <stop offset="100%" stopColor="#1E2B3B" stopOpacity="0.02" />
-                  </linearGradient>
-                </defs>
-                {[0, 0.5, 1].map((r) => (
-                  <line
-                    key={r}
-                    x1={0}
-                    y1={chartH * r}
-                    x2={chartW}
-                    y2={chartH * r}
-                    stroke="#E2E8F0"
-                    strokeDasharray="4 4"
-                  />
-                ))}
-                <path d={areaPath} fill="url(#copperArea)" />
-                <polyline
-                  fill="none"
-                  stroke="#1E2B3B"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  points={points}
-                />
-                {MONTHLY_USERS.filter((_, idx) => idx % 2 === 0).map((d, i) => {
-                  const x = ((i * 2) / (MONTHLY_USERS.length - 1)) * chartW;
-                  return (
-                    <text
-                      key={d.m}
-                      x={x}
-                      y={chartH + 18}
-                      textAnchor="middle"
-                      fill="#64748B"
-                      fontSize="11"
-                      fontFamily="monospace"
-                    >
-                      {d.m}
-                    </text>
-                  );
-                })}
-              </svg>
+              ))}
             </div>
 
-            {/* Stacked Role Distribution Bar */}
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm">
-              <h2 className="text-base font-bold text-[#0F172A]">
-                Cơ cấu người dùng toàn trường
-              </h2>
-              <div className="mt-4 flex h-3.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
-                <div className="bg-[#4F46E5]" style={{ width: '82%' }} />
-                <div className="bg-[#1E2B3B]" style={{ width: '16%' }} />
-                <div className="bg-[#15803D]" style={{ width: '2%' }} />
-              </div>
-              <div className="mt-4 space-y-2 text-xs">
-                {[
-                  { label: 'Sinh viên (Student)', count: '1.024', pct: '82%', dot: 'bg-[#4F46E5]' },
-                  { label: 'Giảng viên (Teacher)', count: '200', pct: '16%', dot: 'bg-[#1E2B3B]' },
-                  { label: 'Quản trị viên (Admin)', count: '24', pct: '2%', dot: 'bg-[#15803D]' },
-                ].map((r) => (
-                  <div key={r.label} className="flex items-center justify-between">
-                    <span className="flex items-center gap-2 text-[#334155]">
-                      <span className={`h-2.5 w-2.5 rounded-full ${r.dot}`} />
-                      {r.label}
-                    </span>
-                    <span className="font-mono font-bold text-[#0F172A]">
-                      {r.count} ({r.pct})
-                    </span>
-                  </div>
-                ))}
-              </div>
+            <div className="mt-6 border-t border-slate-200 pt-4">
+              <Link
+                href="/profile"
+                className="text-xs font-semibold text-[#4F46E5] hover:underline"
+              >
+                Mở trang Hồ sơ cá nhân (/profile) →
+              </Link>
             </div>
           </div>
         </section>
