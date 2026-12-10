@@ -129,7 +129,10 @@ export default function MonitorRoomPage() {
 
   useEffect(() => {
     if (!roomId) return;
-    void loadSnapshot();
+    const timer = window.setTimeout(() => {
+      void loadSnapshot();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [roomId, loadSnapshot]);
 
   useEffect(() => {

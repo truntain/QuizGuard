@@ -98,14 +98,21 @@ export function useProctor({
   }, [onDeadlineUpdated]);
 
   useEffect(() => {
-    setViolationCount(initialViolationCount);
+    const timer = window.setTimeout(() => {
+      setViolationCount(initialViolationCount);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [initialViolationCount]);
 
   useEffect(() => {
-    setIsLocked(initialLocked);
+    const timer = window.setTimeout(() => {
+      setIsLocked(initialLocked);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [initialLocked]);
 
   const queueKey = attemptId ? `quizguard_proctor_queue_${attemptId}` : null;
+  const maxViolations = proctorConfig?.maxViolations ?? 3;
 
   const enqueueOffline = useCallback(
     (item: QueuedViolation) => {
@@ -143,9 +150,9 @@ export function useProctor({
         setWarning({
           open: true,
           count: res.violationCount,
-          max: res.maxViolations ?? proctorConfig?.maxViolations ?? 3,
+          max: res.maxViolations ?? maxViolations,
           type: lastItem?.type ?? '',
-          message: `Phát hiện vi phạm (${res.violationCount}/${res.maxViolations ?? proctorConfig?.maxViolations ?? 3}).`,
+          message: `Phát hiện vi phạm (${res.violationCount}/${res.maxViolations ?? maxViolations}).`,
         });
       }
       if (res.attemptStatus === 'locked') {
@@ -158,7 +165,7 @@ export function useProctor({
     } catch {
       // Sẽ thử lại ở lần kết nối tiếp theo
     }
-  }, [attemptId, proctorConfig?.maxViolations, queueKey]);
+  }, [attemptId, maxViolations, queueKey]);
 
   const reportViolation = useCallback(
     (type: CheatType, durationMs?: number) => {
@@ -292,12 +299,13 @@ export function useProctor({
   useEffect(() => {
     if (!enabled || !attemptId || !proctorConfig) return;
 
-    if (document.fullscreenElement) {
+    const initialFs = Boolean(document.fullscreenElement);
+    if (initialFs) {
       wasFullscreenRef.current = true;
-      setIsFullscreen(true);
-    } else {
-      setIsFullscreen(false);
     }
+    const syncFsTimer = window.setTimeout(() => {
+      setIsFullscreen(initialFs);
+    }, 0);
 
     const handleVisibilityChange = () => {
       if (!proctorConfig.detectTab) return;
@@ -394,6 +402,7 @@ export function useProctor({
     window.addEventListener('online', handleOnline);
 
     return () => {
+      window.clearTimeout(syncFsTimer);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('blur', handleWindowBlur);
       window.removeEventListener('focus', handleWindowFocus);
