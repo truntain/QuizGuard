@@ -15,7 +15,12 @@ import {
 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  LockedAttemptOverlay,
+  ViolationModal,
+} from '@/components/proctor/ViolationModal';
 import { useAutosave } from '@/hooks/useAutosave';
+import { useProctor } from '@/hooks/useProctor';
 import { useServerTimer } from '@/hooks/useServerTimer';
 import { getApiErrorMessage } from '@/lib/api';
 import { examService } from '@/services/exam.service';
@@ -34,6 +39,7 @@ export default function ExamAttemptPage() {
   const [flaggedIds, setFlaggedIds] = useState<Set<number>>(new Set());
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [deadlineOverride, setDeadlineOverride] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -107,7 +113,7 @@ export default function ExamAttemptPage() {
   );
 
   const { formattedTime, isWarning, isCritical } = useServerTimer({
-    deadlineIso: session?.deadline ?? null,
+    deadlineIso: deadlineOverride ?? session?.deadline ?? null,
     initialServerNowIso: session?.serverNow ?? null,
     enabled: Boolean(session && session.status === 'in_progress'),
     onExpire: () => {
@@ -115,7 +121,48 @@ export default function ExamAttemptPage() {
     },
   });
 
-  // [TV4 INTEGRATION POINT]: Gắn hook useProctor(session.attemptId, session.proctorConfig) tại đây ở Giai đoạn 4
+  const answeredCountForProctor = useMemo(() => {
+    if (!session) return 0;
+    return session.questions.filter(
+      (q) => (answers[String(q.id)]?.length ?? 0) > 0,
+    ).length;
+  }, [answers, session]);
+
+  const {
+    isFullscreen,
+    violationCount: liveViolationCount,
+    isLocked: proctorLocked,
+    lockReason,
+    announcement,
+    warning,
+    closeWarning,
+    clearAnnouncement,
+    enterFullscreen,
+  } = useProctor({
+    attemptId: session?.attemptId ?? null,
+    proctorConfig: session?.proctorConfig,
+    enabled: Boolean(session && session.status === 'in_progress'),
+    answeredCount: answeredCountForProctor,
+    currentIndex,
+    initialViolationCount: session?.violationCount ?? 0,
+    initialLocked: session?.status === 'locked',
+    onForceSubmitted: (reason) => {
+      clearQueue();
+      window.sessionStorage.setItem(
+        `quizguard_result_${roomId}`,
+        JSON.stringify({
+          roomTitle: session?.roomTitle ?? '',
+          attemptId: session?.attemptId,
+          status: 'auto_submitted',
+          reason,
+        }),
+      );
+      router.replace(`/exam/${roomId}/submitted`);
+    },
+    onDeadlineUpdated: (newDeadline) => {
+      setDeadlineOverride(newDeadline);
+    },
+  });
 
   if (loading) {
     return (
@@ -150,7 +197,7 @@ export default function ExamAttemptPage() {
     );
   }
 
-  const isLocked = session.status === 'locked';
+  const isLocked = session.status === 'locked' || proctorLocked;
 
   const currentQuestion = session.questions[currentIndex];
   const currentSelected = answers[String(currentQuestion.id)] ?? [];
@@ -234,7 +281,7 @@ export default function ExamAttemptPage() {
 
             <div className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-xs font-semibold text-slate-200">
               <ShieldAlert className="w-4 h-4 text-[#F7B764]" />
-              Vi phạm: {session.violationCount}/{session.maxViolations}
+              Vi phạm: {liveViolationCount}/{session.maxViolations}
             </div>
 
             <button
@@ -256,6 +303,39 @@ export default function ExamAttemptPage() {
           liên hệ giảng viên giám thị để mở khóa.
         </div>
       )}
+
+      {/* Teacher Announcement Banner */}
+      {announcement && (
+        <div className="bg-indigo-600 text-white px-4 py-2.5 text-center text-xs font-semibold flex items-center justify-center gap-3">
+          <span>Thông báo từ giảng viên: {announcement}</span>
+          <button
+            type="button"
+            onClick={clearAnnouncement}
+            className="rounded bg-white/20 px-2 py-0.5 text-[11px] hover:bg-white/30"
+          >
+            Đóng
+          </button>
+        </div>
+      )}
+
+      {/* Fullscreen Prompt Banner */}
+      {!isLocked &&
+        session.proctorConfig?.requireFullscreen &&
+        !isFullscreen && (
+          <div className="bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-center text-xs font-semibold text-amber-900 flex flex-wrap items-center justify-center gap-3">
+            <span>
+              Phòng thi yêu cầu bật chế độ toàn màn hình (Fullscreen) để tiếp tục
+              giám sát.
+            </span>
+            <button
+              type="button"
+              onClick={() => void enterFullscreen()}
+              className="rounded-lg bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 font-semibold transition"
+            >
+              Bật Fullscreen ngay
+            </button>
+          </div>
+        )}
 
       {/* Main Content */}
       <main className="flex-1 max-w-6xl w-full mx-auto p-4 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -470,6 +550,17 @@ export default function ExamAttemptPage() {
           </div>
         </div>
       )}
+      <ViolationModal
+        open={warning.open}
+        count={warning.count}
+        max={warning.max}
+        type={warning.type}
+        message={warning.message}
+        requireFullscreen={Boolean(session.proctorConfig?.requireFullscreen)}
+        onClose={closeWarning}
+        onEnterFullscreen={() => void enterFullscreen()}
+      />
+      <LockedAttemptOverlay locked={isLocked} reason={lockReason} />
     </div>
   );
 }

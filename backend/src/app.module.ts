@@ -10,6 +10,8 @@ import { AdminModule } from './modules/admin/admin.module';
 import { AiModule } from './modules/ai/ai.module';
 import { AttemptsModule } from './modules/attempts/attempts.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { ProctorModule } from './modules/proctor/proctor.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { QuestionsModule } from './modules/questions/questions.module';
 import { RoomsModule } from './modules/rooms/rooms.module';
 import { UsersModule } from './modules/users/users.module';
@@ -35,6 +37,8 @@ import { PrismaModule } from './prisma/prisma.module';
     AiModule,
     RoomsModule,
     AttemptsModule,
+    ProctorModule,
+    ReportsModule,
     JobsModule,
   ],
   controllers: [AppController],
