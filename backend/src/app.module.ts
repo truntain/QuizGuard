@@ -8,6 +8,8 @@ import { AppService } from './app.service';
 import { JobsModule } from './jobs/jobs.module';
 import { AttemptsModule } from './modules/attempts/attempts.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { ProctorModule } from './modules/proctor/proctor.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { RoomsModule } from './modules/rooms/rooms.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -27,6 +29,8 @@ import { PrismaModule } from './prisma/prisma.module';
     AuthModule,
     RoomsModule,
     AttemptsModule,
+    ProctorModule,
+    ReportsModule,
     JobsModule,
   ],
   controllers: [AppController],

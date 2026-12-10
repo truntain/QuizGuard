@@ -2,8 +2,11 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  forwardRef,
+  Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   AttemptStatus,
@@ -15,6 +18,7 @@ import {
 import { randomInt } from 'crypto';
 import type { AuthenticatedUser } from '../../common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { ProctorGateway } from '../proctor/proctor.gateway';
 import type { ExamSnapshot, ProctorConfig } from '../rooms/types/room.types';
 import {
   BulkSaveAnswersDto,
@@ -37,7 +41,12 @@ export interface StudentQuestionView {
 
 @Injectable()
 export class AttemptsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional()
+    @Inject(forwardRef(() => ProctorGateway))
+    private readonly proctorGateway?: ProctorGateway,
+  ) {}
 
   /**
    * NFR-05: Tuyệt đối KHÔNG trả về isCorrect hay explanation xuống client khi đang thi
@@ -455,7 +464,13 @@ export class AttemptsService {
       }),
     ]);
 
-    return txResults[txResults.length - 1] as typeof attempt;
+    const finalized = txResults[txResults.length - 1] as typeof attempt;
+    this.proctorGateway?.emitStudentStatusUpdate(
+      finalized.id,
+      finalized.roomId,
+      finalized.status,
+    );
+    return finalized;
   }
 
   async submitAttempt(
