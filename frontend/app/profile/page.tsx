@@ -22,6 +22,7 @@ import { useAuthStore } from '@/store/auth-store';
 
 export default function ProfilePage() {
   const setAuth = useAuthStore((s) => s.setAuth);
+  const storeUser = useAuthStore((s) => s.user);
   const accessToken = useAuthStore((s) => s.accessToken);
 
   const [profile, setProfile] = useState<ProfileUser | null>(null);
@@ -107,31 +108,43 @@ export default function ProfilePage() {
     }
   };
 
+  const activeRole = profile?.role ?? storeUser?.role;
+  const dashboardHref =
+    activeRole === 'teacher'
+      ? '/teacher'
+      : activeRole === 'admin'
+        ? '/admin'
+        : activeRole === 'student'
+          ? '/student'
+          : '/';
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1E2B3B] text-white">
-              <ShieldCheck className="h-5 w-5" />
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-[#1E2B3B] text-white">
+        <div className="flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-10">
+          <Link href={dashboardHref} className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm">
+              <ShieldCheck className="h-5 w-5 text-emerald-600" />
             </div>
-            <span className="text-base font-bold">QuizGuard · Hồ sơ cá nhân</span>
+            <span className="text-lg font-bold tracking-tight text-white">
+              QuizGuard · Hồ sơ cá nhân
+            </span>
           </Link>
           <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#4F46E5]"
+            href={dashboardHref}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#F7B764] px-4 py-2 text-sm font-bold text-[#1E2B3B] shadow-sm transition hover:bg-[#f5aa49]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Trang chủ
+            <ArrowLeft className="h-4 w-4" />
+            Quay lại bảng điều khiển
           </Link>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
         {loading ? (
-          <div className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-12 text-sm text-slate-500">
+          <div className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-12 text-base text-slate-500">
             <Loader2 className="h-5 w-5 animate-spin text-[#4F46E5]" />
-            Đang tải thông tin từ GET /api/users/me...
+            Đang tải thông tin hồ sơ...
           </div>
         ) : !isAuthed || !profile ? (
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center">
@@ -171,7 +184,7 @@ export default function ProfilePage() {
                   <h1 className="text-xl font-bold text-slate-900">
                     {profile.fullName}
                   </h1>
-                  <p className="font-mono text-xs text-slate-500">
+                  <p className="font-mono text-sm text-slate-500">
                     {profile.email}
                   </p>
                 </div>
@@ -192,11 +205,11 @@ export default function ProfilePage() {
                 onSubmit={handleSaveProfile}
                 className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
               >
-                <h2 className="text-base font-bold text-slate-900">
-                  Thông tin cơ bản (PUT /api/users/me)
+                <h2 className="text-lg font-bold text-slate-900">
+                  Thông tin cơ bản
                 </h2>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  <label className="mb-1 block text-sm font-semibold text-slate-600">
                     Họ và tên
                   </label>
                   <input
@@ -209,7 +222,7 @@ export default function ProfilePage() {
                 </div>
                 {profile.role === 'student' && (
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-600">
+                    <label className="mb-1 block text-sm font-semibold text-slate-600">
                       Mã số sinh viên (MSSV)
                     </label>
                     <input
@@ -222,7 +235,7 @@ export default function ProfilePage() {
                   </div>
                 )}
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  <label className="mb-1 block text-sm font-semibold text-slate-600">
                     URL ảnh đại diện
                   </label>
                   <input
@@ -248,11 +261,11 @@ export default function ProfilePage() {
                 onSubmit={handleChangePassword}
                 className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
               >
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="text-lg font-bold text-slate-900">
                   Đổi mật khẩu
                 </h2>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  <label className="mb-1 block text-sm font-semibold text-slate-600">
                     Mật khẩu hiện tại
                   </label>
                   <input
@@ -265,7 +278,7 @@ export default function ProfilePage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  <label className="mb-1 block text-sm font-semibold text-slate-600">
                     Mật khẩu mới (tối thiểu 6 ký tự)
                   </label>
                   <input

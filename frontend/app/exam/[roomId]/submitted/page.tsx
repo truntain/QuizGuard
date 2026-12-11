@@ -2,7 +2,7 @@
 
 import { Award, CheckCircle2, Clock, Home, KeyRound } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
-import { useMemo, useSyncExternalStore } from 'react';
+import { Suspense, useMemo, useSyncExternalStore } from 'react';
 import type { SubmitAttemptResponse } from '@/types/exam';
 
 const emptySubscribe = () => () => {};
@@ -12,6 +12,14 @@ interface StoredResult extends SubmitAttemptResponse {
 }
 
 export default function ExamSubmittedPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
+      <ExamSubmittedPageContent />
+    </Suspense>
+  );
+}
+
+function ExamSubmittedPageContent() {
   const params = useParams<{ roomId: string }>();
   const router = useRouter();
   const roomId = Number(params.roomId);
@@ -95,11 +103,11 @@ export default function ExamSubmittedPage() {
             Vào phòng thi khác
           </button>
           <button
-            onClick={() => router.push('/')}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-medium py-2.5 text-sm transition"
+            onClick={() => router.push('/student')}
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold py-2.5 text-sm transition"
           >
             <Home className="w-4 h-4" />
-            Trang chủ
+            Về cổng Sinh viên
           </button>
         </div>
       </div>

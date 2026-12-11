@@ -1,22 +1,19 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Difficulty, QuestionSource, QuestionStatus } from '@prisma/client';
 import { Type } from 'class-transformer';
-import {
-  IsEnum,
-  IsInt,
-  IsOptional,
-  IsString,
-  Max,
-  Min,
-} from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export class ListQuestionsQueryDto {
-  @ApiPropertyOptional({ description: 'Tìm kiếm theo nội dung hoặc giải thích' })
+  @ApiPropertyOptional({
+    description: 'Tìm kiếm theo nội dung hoặc giải thích',
+  })
   @IsOptional()
   @IsString()
   search?: string;
 
-  @ApiPropertyOptional({ description: 'Lọc theo tên tag (không phân biệt hoa thường)' })
+  @ApiPropertyOptional({
+    description: 'Lọc theo tên tag (không phân biệt hoa thường)',
+  })
   @IsOptional()
   @IsString()
   tag?: string;

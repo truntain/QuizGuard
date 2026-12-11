@@ -75,10 +75,8 @@ export class AdminService {
     targetUserId: number,
     dto: UpdateUserAdminDto,
   ) {
-    if (dto.status === undefined && dto.role === undefined) {
-      throw new BadRequestException(
-        'Vui lòng cung cấp ít nhất status hoặc role cần cập nhật',
-      );
+    if (dto.status === undefined) {
+      throw new BadRequestException('Vui lòng cung cấp trạng thái cần cập nhật');
     }
 
     const existing = await this.prisma.user.findUnique({
@@ -90,30 +88,15 @@ export class AdminService {
       throw new NotFoundException('Không tìm thấy tài khoản người dùng');
     }
 
-    if (adminId === targetUserId) {
-      if (dto.status === UserStatus.locked) {
-        throw new BadRequestException(
-          'Không thể tự khóa tài khoản quản trị viên đang đăng nhập',
-        );
-      }
-      if (dto.role !== undefined && dto.role !== UserRole.admin) {
-        throw new BadRequestException(
-          'Không thể tự hạ quyền quản trị viên của chính mình',
-        );
-      }
-    }
-
-    const updateData: Prisma.UserUpdateInput = {};
-    if (dto.status !== undefined) {
-      updateData.status = dto.status;
-    }
-    if (dto.role !== undefined) {
-      updateData.role = dto.role;
+    if (adminId === targetUserId && dto.status === UserStatus.locked) {
+      throw new BadRequestException(
+        'Không thể tự khóa tài khoản quản trị viên đang đăng nhập',
+      );
     }
 
     const updated = await this.prisma.user.update({
       where: { id: targetUserId },
-      data: updateData,
+      data: { status: dto.status },
       select: ADMIN_USER_SELECT,
     });
 

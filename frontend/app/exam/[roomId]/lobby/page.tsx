@@ -12,7 +12,7 @@ import {
   User,
 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { Suspense, useMemo, useState, useSyncExternalStore } from 'react';
 import type { JoinRoomResponse } from '@/types/exam';
 
 const emptySubscribe = () => () => {};
@@ -24,6 +24,14 @@ const ON_EXCEED_LABELS: Record<string, string> = {
 };
 
 export default function ExamLobbyPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
+      <ExamLobbyPageContent />
+    </Suspense>
+  );
+}
+
+function ExamLobbyPageContent() {
   const params = useParams<{ roomId: string }>();
   const router = useRouter();
   const roomId = Number(params.roomId);

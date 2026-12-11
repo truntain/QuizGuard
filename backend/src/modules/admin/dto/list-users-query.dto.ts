@@ -1,19 +1,14 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { UserRole, UserStatus } from '@prisma/client';
 import { Type } from 'class-transformer';
-import {
-  IsEnum,
-  IsInt,
-  IsOptional,
-  IsString,
-  Max,
-  Min,
-} from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 
 export class ListUsersQueryDto {
   @ApiPropertyOptional({ enum: UserRole, description: 'Lọc theo vai trò' })
   @IsOptional()
-  @IsEnum(UserRole, { message: 'Vai trò không hợp lệ (student, teacher, admin)' })
+  @IsEnum(UserRole, {
+    message: 'Vai trò không hợp lệ (student, teacher, admin)',
+  })
   role?: UserRole;
 
   @ApiPropertyOptional({ enum: UserStatus, description: 'Lọc theo trạng thái' })

@@ -249,19 +249,19 @@ export default function QuestionBankPage() {
   return (
     <DashboardShell
       title={`Ngân hàng câu hỏi (${total} câu)`}
-      subtitle="Nối trực tiếp API /api/questions · Lưu thật trong PostgreSQL"
+      subtitle="Quản lý, tìm kiếm, phân loại và chỉnh sửa kho câu hỏi của bạn"
       actions={
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => void loadQuestions()}
-            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
           >
             <RefreshCw className="h-3.5 w-3.5" />
           </button>
           <Link
             href="/teacher/ai-generate"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E2B3B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#1E2B3B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
           >
             <Sparkles className="h-3.5 w-3.5 text-[#F7B764]" />
             Sinh bằng AI
@@ -269,7 +269,7 @@ export default function QuestionBankPage() {
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#4338CA]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#4338CA]"
           >
             <Plus className="h-3.5 w-3.5" />
             Thêm câu hỏi
@@ -283,7 +283,7 @@ export default function QuestionBankPage() {
             <span>Vui lòng đăng nhập tài khoản Giảng viên để xem và tạo câu hỏi.</span>
             <Link
               href="/login"
-              className="rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-xl bg-[#4F46E5] px-4 py-2.5 text-sm font-semibold text-white"
             >
               Đăng nhập
             </Link>
@@ -378,7 +378,7 @@ export default function QuestionBankPage() {
                 >
                   <div className="space-y-2">
                     <p className="text-sm font-semibold text-slate-900">
-                      <span className="mr-1.5 font-mono text-xs text-slate-400">
+                      <span className="mr-1.5 font-mono text-sm text-slate-400">
                         #{q.id}
                       </span>
                       {q.content}
@@ -387,7 +387,7 @@ export default function QuestionBankPage() {
                       {q.options.map((opt, idx) => (
                         <span
                           key={opt.id ?? idx}
-                          className={`rounded-lg border px-2.5 py-1 text-xs ${
+                          className={`rounded-lg border px-2.5 py-1 text-sm ${
                             opt.isCorrect
                               ? 'border-emerald-200 bg-emerald-50 font-semibold text-emerald-700'
                               : 'border-slate-200 bg-slate-50 text-slate-600'
@@ -400,7 +400,7 @@ export default function QuestionBankPage() {
                         </span>
                       ))}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-500">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-sm text-slate-500">
                       {q.tags.map((t) => (
                         <span
                           key={t.id}
@@ -439,7 +439,7 @@ export default function QuestionBankPage() {
                         type="button"
                         disabled={regeneratingId === q.id}
                         onClick={() => void handleRegenerate(q)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#4F46E5] transition hover:bg-indigo-50 disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-sm font-semibold text-[#4F46E5] transition hover:bg-indigo-50 disabled:opacity-50"
                         title="Gọi AI sinh lại riêng câu hỏi này"
                       >
                         <RefreshCw
@@ -453,7 +453,7 @@ export default function QuestionBankPage() {
                         type="button"
                         disabled={approvingId === q.id}
                         onClick={() => void handleApproveDraft(q.id)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
                         title="Duyệt vào Ngân hàng chính thức"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
@@ -488,7 +488,7 @@ export default function QuestionBankPage() {
           )}
 
           {/* Pagination */}
-          <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-xs text-slate-500">
+          <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-sm text-slate-500">
             <span>
               Tổng: <strong className="font-mono text-slate-900">{total}</strong>{' '}
               câu hỏi
@@ -532,7 +532,7 @@ export default function QuestionBankPage() {
             </h2>
             <div className="mt-4 space-y-3">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                <label className="mb-1 block text-sm font-semibold text-slate-600">
                   Nội dung câu hỏi
                 </label>
                 <textarea
@@ -547,10 +547,10 @@ export default function QuestionBankPage() {
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="block text-xs font-semibold text-slate-600">
+                  <label className="block text-sm font-semibold text-slate-600">
                     Các phương án trả lời (tick ô vuông cho 1 hoặc nhiều đáp án đúng)
                   </label>
-                  <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#4F46E5]">
+                  <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-[#4F46E5]">
                     {correctIndices.length > 1
                       ? `Nhiều đáp án (${correctIndices.length})`
                       : '1 đáp án đúng'}
@@ -582,7 +582,7 @@ export default function QuestionBankPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  <label className="mb-1 block text-sm font-semibold text-slate-600">
                     Độ khó
                   </label>
                   <select
@@ -598,7 +598,7 @@ export default function QuestionBankPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
+                  <label className="mb-1 block text-sm font-semibold text-slate-600">
                     Tags (cách nhau dấu phẩy)
                   </label>
                   <input
@@ -611,7 +611,7 @@ export default function QuestionBankPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                <label className="mb-1 block text-sm font-semibold text-slate-600">
                   Giải thích đáp án (tùy chọn)
                 </label>
                 <input

@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   Eye,
   EyeOff,
-  KeyRound,
   Lock,
   LogIn,
   Mail,
@@ -32,6 +31,14 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const user = await examService.quickLogin(email.trim(), password);
+      const nextParam =
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('next')
+          : null;
+      if (nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')) {
+        router.push(nextParam);
+        return;
+      }
       if (user.role === 'teacher') {
         router.push('/teacher');
       } else if (user.role === 'admin') {
@@ -50,8 +57,8 @@ export default function LoginPage() {
     <div className="flex min-h-screen flex-col bg-[#FFFBF5] text-slate-900">
       {/* Top Navbar matching Home Page & Figma S02 */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#1E2B3B] text-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2.5 group">
+        <div className="flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-10">
+          <Link href="/" className="flex items-center gap-2.5 group whitespace-nowrap">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm transition group-hover:scale-105">
               <ShieldCheck className="h-5 w-5 text-emerald-600" />
             </span>
@@ -61,17 +68,17 @@ export default function LoginPage() {
           <div className="flex items-center gap-3 sm:gap-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 transition hover:text-white sm:text-sm"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-slate-300 transition hover:text-white sm:text-sm"
             >
               <ArrowLeft className="h-4 w-4" />
               <span className="hidden sm:inline">Quay lại trang chủ</span>
             </Link>
             <Link
-              href="/join"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#F7B764] px-4 py-2 text-xs font-bold text-[#1E2B3B] shadow-sm transition hover:bg-[#f5aa49] sm:text-sm"
+              href="/register"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#F7B764] px-4 py-2 text-xs font-bold text-[#1E2B3B] shadow-sm transition hover:bg-[#f5aa49] sm:text-sm"
             >
-              <KeyRound className="h-3.5 w-3.5" />
-              Vào thi bằng PIN
+              <UserPlus className="h-3.5 w-3.5" />
+              Đăng ký
             </Link>
           </div>
         </div>

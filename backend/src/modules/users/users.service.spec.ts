@@ -67,9 +67,10 @@ describe('UsersService', () => {
     });
 
     expect(res.user.fullName).toBe('Trần Thị Mai (Updated)');
-    const updateCall = prisma.user.update.mock.calls[0][0] as {
-      data: { passwordHash?: string };
-    };
+    const calls = prisma.user.update.mock.calls as Array<
+      [{ data: { passwordHash?: string } }]
+    >;
+    const updateCall = calls[0][0];
     expect(updateCall.data.passwordHash).toBeDefined();
     expect(
       await bcrypt.compare('newpassword123', updateCall.data.passwordHash!),

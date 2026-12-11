@@ -2,254 +2,507 @@
 
 import {
   Activity,
+  AlertCircle,
   ArrowRight,
   BarChart3,
+  Clock,
   Database,
-  FileUp,
+  KeyRound,
+  Loader2,
   MonitorPlay,
   Plus,
   Radio,
   Sparkles,
+  Users,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
 import { TeacherShell } from '@/components/layout/RoleShells';
+import { getApiErrorMessage } from '@/lib/api';
+import {
+  type QuestionItem,
+  questionAiService,
+} from '@/services/question-ai.service';
+import { roomService } from '@/services/room.service';
+import type { RoomStatus } from '@/types/exam';
+import type { RoomListItem } from '@/types/room';
 
-const TOPIC_BREAKDOWN = [
-  { tag: '#REST-API', count: 38, aiCount: 24, pct: 80 },
-  { tag: '#Auth-JWT', count: 32, aiCount: 20, pct: 68 },
-  { tag: '#PostgreSQL', count: 34, aiCount: 16, pct: 72 },
-  { tag: '#Proctoring', count: 24, aiCount: 14, pct: 52 },
-];
+const ROOM_STATUS_BADGE: Record<RoomStatus, { label: string; cls: string }> = {
+  draft: {
+    label: 'Bản nháp',
+    cls: 'bg-slate-100 text-slate-700 ring-1 ring-slate-200',
+  },
+  scheduled: {
+    label: 'Đã lên lịch',
+    cls: 'bg-blue-50 text-blue-700 ring-1 ring-blue-200',
+  },
+  open: {
+    label: 'Đang mở thi',
+    cls: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
+  },
+  closed: {
+    label: 'Đã đóng',
+    cls: 'bg-amber-50 text-amber-800 ring-1 ring-amber-300',
+  },
+  published: {
+    label: 'Đã công bố điểm',
+    cls: 'bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200',
+  },
+  cancelled: {
+    label: 'Đã hủy',
+    cls: 'bg-red-50 text-red-700 ring-1 ring-red-200',
+  },
+};
 
-const RECENT_AI_JOBS = [
-  {
-    file: 'lec_07_rest_api_jwt.pdf',
-    pages: '120 trang · 12 sơ đồ',
-    result: '20 câu · Đã duyệt',
-    status: 'approved' as const,
-  },
-  {
-    file: 'lec_05_websocket_realtime.pptx',
-    pages: '64 slide · 6 sơ đồ',
-    result: '15 câu · Chờ duyệt',
-    status: 'draft' as const,
-  },
-  {
-    file: 'lec_03_prisma_postgresql.pdf',
-    pages: '48 trang · 4 sơ đồ',
-    result: '18 câu · Đã duyệt',
-    status: 'approved' as const,
-  },
-];
+function formatPin(pin: string) {
+  return pin.length === 6 ? `${pin.slice(0, 3)} ${pin.slice(3)}` : pin;
+}
 
 export default function TeacherDashboardPage() {
+  const [rooms, setRooms] = useState<RoomListItem[]>([]);
+  const [questions, setQuestions] = useState<QuestionItem[]>([]);
+  const [totalQuestions, setTotalQuestions] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const loadData = async () => {
+      try {
+        const [roomsRes, questionsRes] = await Promise.all([
+          roomService.listRooms(),
+          questionAiService.listQuestions({ limit: 100 }),
+        ]);
+        if (!active) return;
+        setRooms(roomsRes);
+        setQuestions(questionsRes.data);
+        setTotalQuestions(questionsRes.pagination.total);
+        setError(null);
+      } catch (err) {
+        if (active) {
+          setError(
+            getApiErrorMessage(err, 'Không thể tải dữ liệu tổng quan Giảng viên.'),
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    const timer = window.setTimeout(() => {
+      void loadData();
+    }, 0);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  const openRoom = useMemo(
+    () => rooms.find((r) => r.status === 'open') ?? null,
+    [rooms],
+  );
+
+  const stats = useMemo(() => {
+    const openCount = rooms.filter((r) => r.status === 'open').length;
+    const totalAttempts = rooms.reduce((sum, r) => sum + (r._count?.attempts ?? 0), 0);
+    const aiQuestions = questions.filter((q) => q.source === 'ai').length;
+    return { openCount, totalAttempts, aiQuestions };
+  }, [rooms, questions]);
+
+  const topicBreakdown = useMemo(() => {
+    const map = new Map<string, { count: number; aiCount: number }>();
+    for (const q of questions) {
+      const names =
+        q.tags && q.tags.length > 0
+          ? q.tags.map((t) => `#${t.name}`)
+          : ['#Chưa gắn thẻ'];
+      for (const name of names) {
+        const cur = map.get(name) ?? { count: 0, aiCount: 0 };
+        cur.count += 1;
+        if (q.source === 'ai') cur.aiCount += 1;
+        map.set(name, cur);
+      }
+    }
+    const entries = Array.from(map.entries())
+      .map(([tag, info]) => ({ tag, ...info }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6);
+    const maxCount = entries[0]?.count || 1;
+    return entries.map((e) => ({
+      ...e,
+      pct: Math.max(12, Math.round((e.count / maxCount) * 100)),
+    }));
+  }, [questions]);
+
   return (
     <TeacherShell
-      title="Studio Giảng viên"
-      subtitle="Điều phối phòng thi trực tiếp, sinh đề từ slide bài giảng và quản lý kho câu hỏi"
+      title="Tổng quan Giảng viên"
+      subtitle="Theo dõi phòng thi đang mở, sinh đề bằng AI và quản lý ngân hàng câu hỏi"
       actions={
         <Link
           href="/teacher/rooms/new"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4338CA]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#4338CA]"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-4 w-4" />
           Tạo phòng thi mới
         </Link>
       }
     >
-      <div className="space-y-6">
-        {/* TOP SIGNATURE WORKSPACE: Live Room Radar (7 cols) + AI Slide Quick-Drop (5 cols) */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Live Room Radar */}
-          <div className="flex flex-col justify-between rounded-2xl border border-[#C7D2FE] bg-white p-6 shadow-sm lg:col-span-7">
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-[#ECFDF3] px-3 py-1 font-mono text-[11px] font-bold text-[#15803D]">
-                  <Radio className="h-3.5 w-3.5" />
-                  PHÒNG THI ĐANG MỞ LIVE
-                </span>
-                <span className="rounded-lg border border-[#C7D2FE] bg-[#EEF2FF] px-3 py-1 font-mono text-xs font-bold text-[#4F46E5]">
-                  PIN: 482 913
-                </span>
-              </div>
+      <div className="space-y-8">
+        {error && (
+          <div className="flex items-center gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
 
-              <h2 className="mt-4 text-xl font-bold text-[#0F172A]">
-                Kiểm tra giữa kỳ — IT4409: Công nghệ Web &amp; REST API
-              </h2>
-              <p className="mt-1 text-xs text-[#64748B]">
-                Lớp IT4409-01 · Thời lượng 15 phút · Còn lại{' '}
-                <strong className="font-mono text-[#B45309]">08:14</strong>
-              </p>
+        {/* ================================================================
+            TẦNG 1: BANNER PHÒNG THI ĐANG MỞ LIVE (100% DỮ LIỆU THẬT)
+           ================================================================ */}
+        {loading ? (
+          <section className="flex items-center justify-center gap-3 rounded-2xl bg-[#1E2B3B] p-12 text-white shadow-lg">
+            <Loader2 className="h-6 w-6 animate-spin text-[#F7B764]" />
+            <span className="text-base font-medium text-slate-200">
+              Đang tải dữ liệu phòng thi từ hệ thống...
+            </span>
+          </section>
+        ) : openRoom ? (
+          <section className="rounded-2xl bg-[#1E2B3B] p-7 text-white shadow-lg sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <span className="inline-flex items-center gap-2 rounded-full bg-emerald-500/20 px-4 py-1.5 text-sm font-bold text-emerald-300 ring-1 ring-emerald-400/30">
+                <Radio className="h-4 w-4 animate-pulse" />
+                PHÒNG THI ĐANG MỞ TRỰC TIẾP
+              </span>
 
-              {/* Live Completion Progress Bar */}
-              <div className="mt-5 space-y-2">
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-[#334155]">
-                    Tiến độ phòng thi (45 thí sinh)
-                  </span>
-                  <span className="font-mono text-[#4F46E5]">
-                    32 đang làm · 10 đã nộp ·{' '}
-                    <span className="text-[#C81E1E]">3 cảnh báo</span>
-                  </span>
-                </div>
-                <div className="flex h-3 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
-                  <div className="bg-[#4F46E5]" style={{ width: '22%' }} />
-                  <div className="bg-[#15803D]" style={{ width: '68%' }} />
-                  <div className="bg-[#C81E1E]" style={{ width: '10%' }} />
-                </div>
+              <div className="inline-flex items-center gap-3 rounded-xl bg-[#0F172A] px-4 py-2 ring-1 ring-[#F7B764]/60">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Mã PIN
+                </span>
+                <span className="font-mono text-2xl font-extrabold tracking-widest text-[#F7B764]">
+                  {formatPin(openRoom.pin)}
+                </span>
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-2.5 border-t border-[#E2E8F0] pt-5">
+            <h2 className="mt-5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+              {openRoom.title}
+            </h2>
+
+            <div className="mt-3 flex flex-wrap items-center gap-6 text-base text-slate-300">
+              <span className="inline-flex items-center gap-2">
+                <Users className="h-5 w-5 text-[#F7B764]" />
+                <strong className="text-white">{openRoom._count?.attempts ?? 0}</strong> lượt
+                thí sinh đã tham gia
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <Clock className="h-5 w-5 text-[#F7B764]" />
+                Thời lượng{' '}
+                <strong className="font-mono text-lg text-[#F7B764]">
+                  {openRoom.durationMinutes} phút
+                </strong>
+              </span>
+            </div>
+
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="rounded-xl bg-white/10 p-4 ring-1 ring-white/10">
+                <p className="text-sm font-medium text-slate-300">Phòng đang mở</p>
+                <p className="mt-1 font-mono text-3xl font-extrabold text-emerald-300">
+                  {stats.openCount}{' '}
+                  <span className="text-base font-normal text-slate-400">
+                    / {rooms.length} phòng
+                  </span>
+                </p>
+              </div>
+              <div className="rounded-xl bg-white/10 p-4 ring-1 ring-white/10">
+                <p className="text-sm font-medium text-slate-300">
+                  Tổng lượt làm bài
+                </p>
+                <p className="mt-1 font-mono text-3xl font-extrabold text-indigo-300">
+                  {stats.totalAttempts}{' '}
+                  <span className="text-base font-normal text-slate-400">lượt</span>
+                </p>
+              </div>
+              <div className="rounded-xl bg-white/10 p-4 ring-1 ring-white/10">
+                <p className="text-sm font-medium text-slate-300">
+                  Kho câu hỏi hiện có
+                </p>
+                <p className="mt-1 font-mono text-3xl font-extrabold text-[#F7B764]">
+                  {totalQuestions}{' '}
+                  <span className="text-base font-normal text-slate-400">câu</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3.5 border-t border-white/15 pt-6">
               <Link
-                href="/teacher/rooms/1/monitor"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#4338CA]"
+                href={`/teacher/rooms/${openRoom.id}/monitor`}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-6 py-3 text-base font-bold text-white shadow-md transition hover:bg-indigo-500"
               >
-                <Activity className="h-4 w-4" />
+                <Activity className="h-5 w-5" />
                 Mở Giám sát Realtime
               </Link>
               <Link
-                href="/teacher/rooms/1/present"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-xs font-semibold text-[#0F172A] transition hover:bg-[#F8FAFC]"
+                href={`/teacher/rooms/${openRoom.id}/present`}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#F7B764] px-6 py-3 text-base font-bold text-[#1E2B3B] shadow-md transition hover:bg-[#f5aa49]"
               >
-                <MonitorPlay className="h-4 w-4" />
-                Chiếu PIN / QR
+                <MonitorPlay className="h-5 w-5" />
+                Chiếu mã PIN / QR
               </Link>
               <Link
-                href="/teacher/rooms/1/results"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#C7D2FE] bg-[#EEF2FF] px-4 py-2.5 text-xs font-semibold text-[#4F46E5] transition hover:bg-[#E0E7FF]"
+                href={`/teacher/rooms/${openRoom.id}/results`}
+                className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-base font-bold text-white transition hover:bg-white/20"
               >
-                <BarChart3 className="h-4 w-4" />
+                <BarChart3 className="h-5 w-5" />
                 Xem Phổ điểm
               </Link>
             </div>
-          </div>
+          </section>
+        ) : (
+          <section className="rounded-2xl bg-[#1E2B3B] p-7 text-white shadow-lg sm:p-8">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-bold text-[#F7B764]">
+              <KeyRound className="h-4 w-4" />
+              CHƯA CÓ PHÒNG THI NÀO ĐANG MỞ
+            </span>
+            <h2 className="mt-4 text-2xl font-extrabold text-white sm:text-3xl">
+              Sẵn sàng tổ chức kỳ thi tiếp theo
+            </h2>
+            <p className="mt-2 max-w-2xl text-base text-slate-300">
+              Hiện bạn có <strong className="text-white">{rooms.length}</strong>{' '}
+              phòng thi và{' '}
+              <strong className="text-white">{totalQuestions}</strong> câu hỏi trong
+              ngân hàng. Tạo phòng mới hoặc mở lại phòng đã tạo để phát mã PIN cho
+              sinh viên.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3.5">
+              <Link
+                href="/teacher/rooms/new"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#F7B764] px-6 py-3 text-base font-bold text-[#1E2B3B] shadow-md transition hover:bg-[#f5aa49]"
+              >
+                <Plus className="h-5 w-5" />
+                Tạo phòng thi mới
+              </Link>
+              <Link
+                href="/teacher/rooms"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-base font-bold text-white transition hover:bg-white/20"
+              >
+                Quản lý {rooms.length} phòng thi
+              </Link>
+            </div>
+          </section>
+        )}
 
-          {/* AI Slide Quick-Drop Card */}
-          <div className="flex flex-col justify-between rounded-2xl border border-[#FCD34D] bg-white p-6 shadow-sm lg:col-span-5">
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FCD34D] bg-[#FFFBEB] px-3 py-1 font-mono text-[11px] font-bold text-[#1E2B3B]">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  AI MULTIMODAL GENERATOR
-                </span>
-                <span className="font-mono text-xs font-semibold text-[#64748B]">
-                  8/10 lượt hôm nay
-                </span>
+        {/* ================================================================
+            TẦNG 2: 3 LỐI TẮT CHỨC NĂNG CHÍNH
+           ================================================================ */}
+        <section className="space-y-4">
+          <h2 className="text-xl font-extrabold text-[#0F172A]">
+            Thao tác nhanh
+          </h2>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <Link
+              href="/teacher/rooms/new"
+              className="group flex flex-col justify-between rounded-2xl border-2 border-indigo-200 bg-white p-6 shadow-sm transition hover:border-indigo-500 hover:shadow-md"
+            >
+              <div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+                  <KeyRound className="h-6 w-6" />
+                </div>
+                <h3 className="mt-4 text-lg font-extrabold text-[#0F172A] group-hover:text-indigo-700">
+                  Mở phòng thi mã PIN
+                </h3>
+                <p className="mt-1.5 text-base leading-relaxed text-slate-600">
+                  Chọn đề thi, cài đặt luật chống gian lận và phát mã PIN 6 số cho
+                  lớp.
+                </p>
               </div>
-              <h2 className="mt-4 text-lg font-bold text-[#0F172A]">
-                Sinh nhanh câu hỏi từ Slide bài giảng
+              <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-indigo-600">
+                Tạo phòng thi ngay{' '}
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+              </span>
+            </Link>
+
+            <Link
+              href="/teacher/ai-generate"
+              className="group flex flex-col justify-between rounded-2xl border-2 border-amber-200 bg-[#FFFBF5] p-6 shadow-sm transition hover:border-amber-500 hover:shadow-md"
+            >
+              <div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F7B764] text-[#1E2B3B] shadow-sm">
+                  <Sparkles className="h-6 w-6" />
+                </div>
+                <h3 className="mt-4 text-lg font-extrabold text-[#0F172A] group-hover:text-amber-800">
+                  Sinh câu hỏi từ Slide AI
+                </h3>
+                <p className="mt-1.5 text-base leading-relaxed text-slate-600">
+                  Tải lên PDF, DOCX hoặc PPTX — tự tách văn bản &amp; sơ đồ để tạo bộ
+                  đề ({stats.aiQuestions} câu từ AI).
+                </p>
+              </div>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-amber-800">
+                Tải tài liệu &amp; sinh đề{' '}
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+              </span>
+            </Link>
+
+            <Link
+              href="/teacher/questions"
+              className="group flex flex-col justify-between rounded-2xl border-2 border-emerald-200 bg-white p-6 shadow-sm transition hover:border-emerald-500 hover:shadow-md"
+            >
+              <div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+                  <Database className="h-6 w-6" />
+                </div>
+                <h3 className="mt-4 text-lg font-extrabold text-[#0F172A] group-hover:text-emerald-700">
+                  Ngân hàng câu hỏi ({totalQuestions})
+                </h3>
+                <p className="mt-1.5 text-base leading-relaxed text-slate-600">
+                  Xem, lọc theo chuyên đề/độ khó, chỉnh sửa hoặc thêm câu hỏi mới.
+                </p>
+              </div>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700">
+                Mở ngân hàng câu hỏi{' '}
+                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+              </span>
+            </Link>
+          </div>
+        </section>
+
+        {/* ================================================================
+            TẦNG 3A: DANH SÁCH PHÒNG THI GẦN ĐÂY (THẬT TỪ DB)
+           ================================================================ */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div className="flex items-center gap-2.5">
+              <KeyRound className="h-5 w-5 text-indigo-600" />
+              <h2 className="text-xl font-extrabold text-[#0F172A]">
+                Phòng thi gần đây ({rooms.length})
               </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#334155]">
-                Hỗ trợ PDF, DOCX, PPTX không giới hạn dung lượng. Trình duyệt tự
-                tách chữ &amp; nén ảnh sơ đồ để AI sinh đề chuẩn xác.
-              </p>
-
-              <Link
-                href="/teacher/ai-generate"
-                className="mt-4 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#1E2B3B]/50 bg-[#FFFBEB]/40 px-4 py-6 text-center transition hover:border-[#1E2B3B] hover:bg-[#FFFBEB]"
-              >
-                <FileUp className="h-6 w-6 text-[#1E2B3B]" />
-                <span className="mt-2 text-xs font-bold text-[#0F172A]">
-                  Nhấn để chọn tài liệu &amp; cấu hình sinh đề
-                </span>
-                <span className="mt-0.5 font-mono text-[11px] text-[#64748B]">
-                  Tiết kiệm ~70% thời gian soạn đề
-                </span>
-              </Link>
             </div>
+            <Link
+              href="/teacher/rooms"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-4 py-2 text-sm font-bold text-indigo-700 ring-1 ring-indigo-200 transition hover:bg-indigo-100"
+            >
+              Xem tất cả phòng thi <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
-        </div>
 
-        {/* BOTTOM SPLIT: Question Bank by Topic (6 cols) + Recent AI Sessions (6 cols) */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Topic Breakdown */}
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm lg:col-span-6">
-            <div className="mb-5 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Database className="h-4 w-4 text-[#4F46E5]" />
-                <h2 className="text-base font-bold text-[#0F172A]">
-                  Kho câu hỏi theo chuyên đề (128 câu)
-                </h2>
-              </div>
-              <Link
-                href="/teacher/questions"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#4F46E5] hover:underline"
-              >
-                Mở ngân hàng
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+          {rooms.length === 0 ? (
+            <p className="py-8 text-center text-base text-slate-500">
+              Chưa có phòng thi nào. Bấm &ldquo;Tạo phòng thi mới&rdquo; để bắt đầu.
+            </p>
+          ) : (
+            <div className="mt-4 divide-y divide-slate-100">
+              {rooms.slice(0, 5).map((room) => {
+                const badge = ROOM_STATUS_BADGE[room.status];
+                return (
+                  <div
+                    key={room.id}
+                    className="flex flex-wrap items-center justify-between gap-4 py-4"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <p className="truncate text-base font-bold text-[#0F172A]">
+                          {room.title}
+                        </p>
+                        <span
+                          className={`rounded-full px-3 py-0.5 text-xs font-bold ${badge.cls}`}
+                        >
+                          {badge.label}
+                        </span>
+                      </div>
+                      <p className="text-sm text-slate-500">
+                        PIN:{' '}
+                        <strong className="font-mono text-indigo-700">
+                          {formatPin(room.pin)}
+                        </strong>{' '}
+                        · {room.durationMinutes} phút · {room._count?.attempts ?? 0} lượt thi
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {room.status === 'open' && (
+                        <Link
+                          href={`/teacher/rooms/${room.id}/monitor`}
+                          className="rounded-xl bg-[#4F46E5] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#4338CA]"
+                        >
+                          Giám sát
+                        </Link>
+                      )}
+                      <Link
+                        href={`/teacher/rooms/${room.id}/present`}
+                        className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+                      >
+                        Chiếu PIN
+                      </Link>
+                      <Link
+                        href={`/teacher/rooms/${room.id}/results`}
+                        className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"
+                      >
+                        Phổ điểm
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
+          )}
+        </section>
 
-            <div className="space-y-4">
-              {TOPIC_BREAKDOWN.map((t) => (
-                <div key={t.tag} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-mono font-bold text-[#4F46E5]">
+        {/* ================================================================
+            TẦNG 3B: PHÂN BỔ KHO CÂU HỎI THEO CHUYÊN ĐỀ (THẬT TỪ DB)
+           ================================================================ */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div className="flex items-center gap-2.5">
+              <Database className="h-5 w-5 text-emerald-600" />
+              <h2 className="text-xl font-extrabold text-[#0F172A]">
+                Phân bổ kho câu hỏi theo chuyên đề ({totalQuestions} câu)
+              </h2>
+            </div>
+            <Link
+              href="/teacher/questions"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 ring-1 ring-emerald-200 transition hover:bg-emerald-100"
+            >
+              Mở toàn bộ ngân hàng <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {topicBreakdown.length === 0 ? (
+            <p className="py-8 text-center text-base text-slate-500">
+              Ngân hàng câu hỏi hiện đang trống. Hãy thêm câu hỏi thủ công hoặc sinh
+              tự động từ slide bằng AI.
+            </p>
+          ) : (
+            <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
+              {topicBreakdown.map((t) => (
+                <div
+                  key={t.tag}
+                  className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+                >
+                  <div className="flex items-center justify-between text-base">
+                    <span className="font-mono font-bold text-indigo-700">
                       {t.tag}
                     </span>
-                    <span className="text-[#334155]">
+                    <span className="text-slate-700">
                       <strong className="font-mono text-[#0F172A]">
                         {t.count} câu
                       </strong>{' '}
-                      ({t.aiCount} từ AI)
+                      <span className="text-sm text-slate-500">
+                        ({t.aiCount} từ AI)
+                      </span>
                     </span>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]">
+                  <div className="h-3 w-full overflow-hidden rounded-full bg-slate-200">
                     <div
-                      className="h-full rounded-full bg-[#4F46E5]"
+                      className="h-full rounded-full bg-indigo-600"
                       style={{ width: `${t.pct}%` }}
                     />
                   </div>
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* Recent AI Generation Jobs */}
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm lg:col-span-6">
-            <div className="mb-5 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[#1E2B3B]" />
-                <h2 className="text-base font-bold text-[#0F172A]">
-                  Phiên sinh câu hỏi AI gần đây
-                </h2>
-              </div>
-              <Link
-                href="/teacher/ai-generate"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E2B3B] hover:underline"
-              >
-                Tạo phiên mới
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            <div className="divide-y divide-[#E2E8F0]">
-              {RECENT_AI_JOBS.map((job) => (
-                <div
-                  key={job.file}
-                  className="flex flex-col justify-between gap-2 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
-                >
-                  <div>
-                    <p className="font-mono text-xs font-bold text-[#0F172A]">
-                      {job.file}
-                    </p>
-                    <p className="mt-0.5 text-xs text-[#64748B]">{job.pages}</p>
-                  </div>
-                  <span
-                    className={`w-fit rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                      job.status === 'approved'
-                        ? 'border-[#BBF7D0] bg-[#ECFDF3] text-[#15803D]'
-                        : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]'
-                    }`}
-                  >
-                    {job.result}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+          )}
+        </section>
       </div>
     </TeacherShell>
   );

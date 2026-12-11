@@ -3,8 +3,14 @@
 import { AlertCircle, ArrowLeft, Save, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
+import { TeacherShell } from '@/components/layout/RoleShells';
 import { getApiErrorMessage } from '@/lib/api';
+import {
+  type ClassListItem,
+  type ExamListItem,
+  examClassService,
+} from '@/services/exam-class.service';
 import { examService } from '@/services/exam.service';
 import { roomService } from '@/services/room.service';
 import type { ResultVisibility } from '@/types/room';
@@ -12,9 +18,44 @@ import type { ResultVisibility } from '@/types/room';
 export default function NewRoomPage() {
   const router = useRouter();
 
+  const [exams, setExams] = useState<ExamListItem[]>([]);
+  const [classes, setClasses] = useState<ClassListItem[]>([]);
   const [title, setTitle] = useState('Kiểm tra 15 phút – Công nghệ Web');
-  const [examId, setExamId] = useState('1');
-  const [classId, setClassId] = useState('');
+  const [examId, setExamId] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    return new URLSearchParams(window.location.search).get('examId') ?? '';
+  });
+  const [classId, setClassId] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    return new URLSearchParams(window.location.search).get('classId') ?? '';
+  });
+
+  useEffect(() => {
+    let active = true;
+    const loadOptions = async () => {
+      try {
+        const [exList, clsList] = await Promise.all([
+          examClassService.listExams(),
+          examClassService.listClasses(),
+        ]);
+        if (!active) return;
+        setExams(exList);
+        setClasses(clsList);
+        if (exList.length > 0) {
+          setExamId((prev) => prev || String(exList[0].id));
+        }
+      } catch {
+        // Giữ fallback nếu API lỗi
+      }
+    };
+    const timer = window.setTimeout(() => {
+      void loadOptions();
+    }, 0);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
   const [durationMinutes, setDurationMinutes] = useState('15');
   const [openAt, setOpenAt] = useState('');
   const [closeAt, setCloseAt] = useState('');
@@ -81,22 +122,20 @@ export default function NewRoomPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4">
+    <TeacherShell
+      title="Tạo & Cấu hình Phòng thi PIN"
+      subtitle="Thiết lập thời lượng, đề thi nguồn và quy tắc chống gian lận."
+      actions={
+        <Link
+          href="/teacher/rooms"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Quay lại danh sách phòng
+        </Link>
+      }
+    >
       <div className="max-w-3xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <Link
-              href="/teacher/rooms"
-              className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 mb-2"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Quay lại danh sách phòng
-            </Link>
-            <h1 className="text-2xl font-bold text-slate-900">
-              Tạo & Cấu hình Phòng thi PIN
-            </h1>
-          </div>
-        </div>
 
         <form
           onSubmit={handleSubmit}
@@ -124,18 +163,36 @@ export default function NewRoomPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Mã Đề thi (Exam ID) *
+                  Chọn Đề thi *
                 </label>
-                <input
-                  type="number"
-                  min={1}
-                  required
-                  value={examId}
-                  onChange={(e) => setExamId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900"
-                />
+                {exams.length > 0 ? (
+                  <select
+                    required
+                    value={examId}
+                    onChange={(e) => setExamId(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900"
+                  >
+                    {exams.map((ex) => (
+                      <option key={ex.id} value={ex.id}>
+                        #{ex.id} — {ex.title} ({ex.questionCount} câu)
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="number"
+                    min={1}
+                    required
+                    value={examId}
+                    onChange={(e) => setExamId(e.target.value)}
+                    placeholder="Nhập ID đề thi"
+                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900"
+                  />
+                )}
                 <p className="text-xs text-slate-500 mt-1">
-                  Mặc định: <code>1</code> (Đề mẫu)
+                  <Link href="/teacher/exams/new" className="text-indigo-600 hover:underline">
+                    + Tạo đề thi mới
+                  </Link>
                 </p>
               </div>
 
@@ -156,16 +213,21 @@ export default function NewRoomPage() {
 
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Giới hạn Lớp (Class ID)
+                  Giới hạn theo Lớp học
                 </label>
-                <input
-                  type="number"
-                  min={1}
-                  placeholder="Để trống = Mở tự do"
+                <select
                   value={classId}
                   onChange={(e) => setClassId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900"
-                />
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900"
+                >
+                  <option value="">Mở tự do (tất cả SV có PIN)</option>
+                  {classes.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.courseCode ? `${c.courseCode} · ` : ''}
+                      {c.name} ({c.memberCount} SV)
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
@@ -360,6 +422,6 @@ export default function NewRoomPage() {
           </div>
         </form>
       </div>
-    </div>
+    </TeacherShell>
   );
 }

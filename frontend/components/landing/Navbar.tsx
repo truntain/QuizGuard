@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, Menu, ShieldCheck, X } from 'lucide-react';
+import { ArrowRight, LogIn, Menu, ShieldCheck, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FormEvent, useState } from 'react';
@@ -22,7 +22,7 @@ export function LandingNavbar() {
 
   return (
     <header className="sticky top-0 z-40 bg-[#1E2B3B] text-white border-b border-white/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
+      <div className="w-full px-4 sm:px-6 lg:px-10 h-18 flex items-center justify-between gap-4">
         {/* Brand + Nav Links */}
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2.5 group">
@@ -77,15 +77,16 @@ export function LandingNavbar() {
 
           <Link
             href="/teacher/rooms/new"
-            className="rounded-full border border-white/40 hover:border-white hover:bg-white/10 px-5 py-2 text-sm font-medium transition"
+            className="rounded-full border border-white/50 bg-white/10 hover:border-white hover:bg-white/20 px-5 py-2 text-sm font-semibold text-white transition"
           >
             Tạo phòng thi
           </Link>
 
           <Link
             href="/login"
-            className="text-sm font-medium text-slate-200 hover:text-white px-2 py-2 transition"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#F7B764] hover:bg-[#f5aa49] px-5 py-2 text-sm font-bold text-[#1E2B3B] shadow-sm transition"
           >
+            <LogIn className="w-4 h-4" />
             Đăng nhập
           </Link>
         </div>
