@@ -37,55 +37,68 @@ export default function AdminUsersPage() {
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const ok = await examService.ensureAuthenticated();
-      setIsAuthed(ok);
-      if (!ok) {
-        setLoading(false);
-        return;
+  const loadData = useCallback(
+    async (silent = false) => {
+      if (!silent) {
+        setLoading(true);
+        setError(null);
       }
+      try {
+        const ok = await examService.ensureAuthenticated();
+        setIsAuthed(ok);
+        if (!ok) {
+          if (!silent) setLoading(false);
+          return;
+        }
 
-      const [listRes, statsRes] = await Promise.all([
-        userAdminService.listAdminUsers({
-          role: roleFilter,
-          status: statusFilter,
-          search,
-          page,
-          limit: 15,
-        }),
-        userAdminService.getAdminStats(),
-      ]);
+        const [listRes, statsRes] = await Promise.all([
+          userAdminService.listAdminUsers({
+            role: roleFilter,
+            status: statusFilter,
+            search,
+            page,
+            limit: 15,
+          }),
+          userAdminService.getAdminStats(),
+        ]);
 
-      setUsers(listRes.data);
-      setTotal(listRes.pagination.total);
-      setTotalPages(Math.max(1, listRes.pagination.totalPages));
-      setStats(statsRes);
-    } catch (err) {
-      setError(
-        getApiErrorMessage(
-          err,
-          'Không thể tải danh sách người dùng. Hãy chắc chắn bạn đang đăng nhập bằng tài khoản Admin.',
-        ),
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [roleFilter, statusFilter, search, page]);
+        setUsers(listRes.data);
+        setTotal(listRes.pagination.total);
+        setTotalPages(Math.max(1, listRes.pagination.totalPages));
+        setStats(statsRes);
+      } catch (err) {
+        if (!silent) {
+          setError(
+            getApiErrorMessage(
+              err,
+              'Không thể tải danh sách người dùng. Hãy chắc chắn bạn đang đăng nhập bằng tài khoản Admin.',
+            ),
+          );
+        }
+      } finally {
+        if (!silent) setLoading(false);
+      }
+    },
+    [roleFilter, statusFilter, search, page],
+  );
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      void loadData();
+    const timer = window.setTimeout(() => {
+      void loadData(false);
     }, 200);
-    return () => clearTimeout(timer);
+    const interval = window.setInterval(() => {
+      if (!document.hidden) void loadData(true);
+    }, 4000);
+    const handleFocus = () => void loadData(true);
+    window.addEventListener('focus', handleFocus);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearInterval(interval);
+      window.removeEventListener('focus', handleFocus);
+    };
   }, [loadData]);
 
-  const handleUpdate = async (
-    id: number,
-    payload: { status?: UserStatus; role?: UserRole },
-  ) => {
+  const handleUpdate = async (id: number, payload: { status: UserStatus }) => {
     setActionId(id);
     setError(null);
     setSuccessMsg(null);
@@ -109,7 +122,7 @@ export default function AdminUsersPage() {
         <button
           type="button"
           onClick={() => void loadData()}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
         >
           <RefreshCw className="h-3.5 w-3.5" />
           Làm mới
@@ -126,7 +139,7 @@ export default function AdminUsersPage() {
             </span>
             <Link
               href="/login"
-              className="rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white hover:bg-[#4338CA]"
+              className="rounded-xl bg-[#4F46E5] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#4338CA]"
             >
               Đi tới Đăng nhập
             </Link>
@@ -175,7 +188,7 @@ export default function AdminUsersPage() {
               key={k.l}
               className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
             >
-              <p className="text-xs font-medium text-slate-500">{k.l}</p>
+              <p className="text-sm font-medium text-slate-500">{k.l}</p>
               <p className={`mt-1.5 font-mono text-3xl font-bold ${k.c}`}>
                 {k.v}
               </p>
@@ -241,7 +254,7 @@ export default function AdminUsersPage() {
             </div>
           ) : (
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase text-slate-500">
+              <thead className="border-b border-slate-200 bg-slate-50 text-sm font-bold uppercase text-slate-500">
                 <tr>
                   <th className="px-5 py-3">ID / Người dùng</th>
                   <th className="px-5 py-3">MSSV</th>
@@ -255,33 +268,34 @@ export default function AdminUsersPage() {
                   <tr key={u.id} className="hover:bg-slate-50/70">
                     <td className="px-5 py-3.5">
                       <p className="font-semibold text-slate-900">
-                        <span className="mr-1.5 font-mono text-xs text-slate-400">
+                        <span className="mr-1.5 font-mono text-sm text-slate-400">
                           #{u.id}
                         </span>
                         {u.fullName}
                       </p>
-                      <p className="font-mono text-xs text-slate-500">
+                      <p className="font-mono text-sm text-slate-500">
                         {u.email}
                       </p>
                     </td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-slate-600">
+                    <td className="px-5 py-3.5 font-mono text-sm text-slate-600">
                       {u.studentCode ?? '—'}
                     </td>
                     <td className="px-5 py-3.5">
-                      <select
-                        value={u.role}
-                        disabled={actionId === u.id}
-                        onChange={(e) =>
-                          void handleUpdate(u.id, {
-                            role: e.target.value as UserRole,
-                          })
-                        }
-                        className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-mono text-xs font-bold uppercase text-[#4F46E5] focus:outline-none disabled:opacity-50"
+                      <span
+                        className={`inline-flex rounded-full border px-3 py-1 font-mono text-xs font-bold uppercase ${
+                          u.role === 'admin'
+                            ? 'border-amber-300 bg-amber-50 text-amber-900'
+                            : u.role === 'teacher'
+                              ? 'border-indigo-200 bg-indigo-50 text-[#4F46E5]'
+                              : 'border-slate-200 bg-slate-100 text-slate-700'
+                        }`}
                       >
-                        <option value="student">STUDENT</option>
-                        <option value="teacher">TEACHER</option>
-                        <option value="admin">ADMIN</option>
-                      </select>
+                        {u.role === 'admin'
+                          ? 'ADMIN'
+                          : u.role === 'teacher'
+                            ? 'GIẢNG VIÊN'
+                            : 'SINH VIÊN'}
+                      </span>
                     </td>
                     <td className="px-5 py-3.5">
                       <span
@@ -309,7 +323,7 @@ export default function AdminUsersPage() {
                             onClick={() =>
                               void handleUpdate(u.id, { status: 'active' })
                             }
-                            className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                           >
                             <CheckCircle2 className="h-3.5 w-3.5" />
                             Duyệt GV
@@ -320,7 +334,7 @@ export default function AdminUsersPage() {
                             onClick={() =>
                               void handleUpdate(u.id, { status: 'locked' })
                             }
-                            className="rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                            className="rounded-xl border border-red-200 bg-white px-3.5 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
                           >
                             Từ chối
                           </button>
@@ -332,7 +346,7 @@ export default function AdminUsersPage() {
                           onClick={() =>
                             void handleUpdate(u.id, { status: 'locked' })
                           }
-                          className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-600 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
                         >
                           <Lock className="h-3.5 w-3.5" />
                           Khóa
@@ -344,7 +358,7 @@ export default function AdminUsersPage() {
                           onClick={() =>
                             void handleUpdate(u.id, { status: 'active' })
                           }
-                          className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-[#4F46E5] hover:bg-indigo-100 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-semibold text-[#4F46E5] hover:bg-indigo-100 disabled:opacity-50"
                         >
                           <Unlock className="h-3.5 w-3.5" />
                           Mở khóa
@@ -358,7 +372,7 @@ export default function AdminUsersPage() {
           )}
 
           {/* Pagination */}
-          <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-xs text-slate-500">
+          <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-sm text-slate-500">
             <span>
               Tổng: <strong className="font-mono text-slate-900">{total}</strong>{' '}
               tài khoản

@@ -29,11 +29,6 @@ export default function JoinRoomPage() {
   const [isAuthed, setIsAuthed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Form đăng nhập nhanh dự phòng khi TV3 chưa hoàn tất trang /login
-  const [email, setEmail] = useState('sv1@gmail.com');
-  const [password, setPassword] = useState('123456');
-  const [loginLoading, setLoginLoading] = useState(false);
-
   useEffect(() => {
     void (async () => {
       const ok = await examService.ensureAuthenticated();
@@ -41,22 +36,6 @@ export default function JoinRoomPage() {
       setCheckingAuth(false);
     })();
   }, []);
-
-  const handleQuickLogin = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setLoginLoading(true);
-    try {
-      await examService.quickLogin(email, password);
-      setIsAuthed(true);
-    } catch (err) {
-      setError(
-        getApiErrorMessage(err, 'Đăng nhập thất bại, kiểm tra lại email/mật khẩu'),
-      );
-    } finally {
-      setLoginLoading(false);
-    }
-  };
 
   const handleJoin = async (e: FormEvent) => {
     e.preventDefault();
@@ -94,29 +73,49 @@ export default function JoinRoomPage() {
     }
   };
 
+  const dashboardHref =
+    user?.role === 'teacher'
+      ? '/teacher'
+      : user?.role === 'admin'
+        ? '/admin'
+        : isAuthed
+          ? '/student'
+          : '/';
+
   return (
     <div className="min-h-screen bg-[#FFFBF5] flex flex-col">
       <header className="sticky top-0 z-20 bg-[#1E2B3B] text-white border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
+        <div className="w-full px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between">
+          <Link href={dashboardHref} className="flex items-center gap-2.5">
             <span className="w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-sm">
               <ShieldCheck className="w-5 h-5 text-emerald-600" />
             </span>
             <span className="text-lg font-bold tracking-tight">QuizGuard</span>
           </Link>
           <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition"
-            >
-              ← Quay lại trang chủ
-            </Link>
-            <Link
-              href="/login"
-              className="rounded-full bg-[#F7B764] hover:bg-[#f5aa49] text-[#1E2B3B] font-bold text-xs sm:text-sm px-4 py-2 transition"
-            >
-              Đăng nhập
-            </Link>
+            {isAuthed ? (
+              <Link
+                href={dashboardHref}
+                className="rounded-full bg-[#F7B764] hover:bg-[#f5aa49] text-[#1E2B3B] font-bold text-sm px-4 py-2 transition"
+              >
+                ← Quay lại bảng điều khiển
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/"
+                  className="text-sm font-medium text-slate-300 hover:text-white transition"
+                >
+                  ← Quay lại trang chủ
+                </Link>
+                <Link
+                  href="/login"
+                  className="rounded-full bg-[#F7B764] hover:bg-[#f5aa49] text-[#1E2B3B] font-bold text-sm px-4 py-2 transition"
+                >
+                  Đăng nhập
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -142,54 +141,34 @@ export default function JoinRoomPage() {
             Đang kiểm tra phiên đăng nhập...
           </div>
         ) : !isAuthed ? (
-          <form onSubmit={handleQuickLogin} className="space-y-4">
-            <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800">
-              Bạn cần đăng nhập tài khoản <strong>Sinh viên</strong> trước khi
-              nhập mã PIN phòng thi.
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Email sinh viên
-              </label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Mật khẩu
-              </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-
-            {error && (
-              <div className="flex items-start gap-2 rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-700">
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                <span>{error}</span>
+          <div className="space-y-4">
+            {pin && (
+              <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-center">
+                <p className="text-xs font-semibold uppercase tracking-wider text-indigo-700">
+                  Mã PIN bạn vừa nhập
+                </p>
+                <p className="mt-1 font-mono text-2xl font-extrabold tracking-[0.25em] text-[#1E2B3B]">
+                  {pin}
+                </p>
               </div>
             )}
-
-            <button
-              type="submit"
-              disabled={loginLoading}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold py-2.5 transition"
+            <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 text-sm text-amber-900">
+              Bạn cần đăng nhập tài khoản <strong>Sinh viên</strong> trước khi
+              vào phòng thi. Sau khi đăng nhập, hệ thống sẽ tự động giữ nguyên mã
+              PIN này cho bạn.
+            </div>
+            <Link
+              href={
+                pin
+                  ? `/login?next=${encodeURIComponent(`/join?pin=${pin}`)}`
+                  : '/login?next=%2Fjoin'
+              }
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E2B3B] hover:bg-slate-800 text-white font-bold py-3 text-sm transition"
             >
               <LogIn className="w-4 h-4" />
-              {loginLoading ? 'Đang đăng nhập...' : 'Đăng nhập để vào thi'}
-            </button>
-          </form>
+              Đăng nhập để vào phòng thi
+            </Link>
+          </div>
         ) : (
           <form onSubmit={handleJoin} className="space-y-5">
             {user && (

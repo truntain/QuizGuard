@@ -26,7 +26,9 @@ export class CreateQuestionDto {
 
   @ApiPropertyOptional({ enum: QuestionType, default: QuestionType.single })
   @IsOptional()
-  @IsEnum(QuestionType, { message: 'Loại câu hỏi chỉ được là single hoặc multiple' })
+  @IsEnum(QuestionType, {
+    message: 'Loại câu hỏi chỉ được là single hoặc multiple',
+  })
   type?: QuestionType = QuestionType.single;
 
   @ApiPropertyOptional({ enum: Difficulty, default: Difficulty.medium })
@@ -36,7 +38,8 @@ export class CreateQuestionDto {
 
   @ApiPropertyOptional({
     type: String,
-    example: 'PUT và DELETE có tính Idempotent nhưng thay đổi trạng thái server.',
+    example:
+      'PUT và DELETE có tính Idempotent nhưng thay đổi trạng thái server.',
     nullable: true,
   })
   @IsOptional()

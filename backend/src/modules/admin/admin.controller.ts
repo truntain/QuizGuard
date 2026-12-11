@@ -39,7 +39,8 @@ export class AdminController {
 
   @Patch('users/:id')
   @ApiOperation({
-    summary: 'Duyệt tài khoản GV (pending → active), khóa/mở khóa hoặc đổi vai trò',
+    summary:
+      'Duyệt tài khoản GV (pending → active), khóa/mở khóa hoặc đổi vai trò',
   })
   updateUser(
     @CurrentUser() admin: AuthenticatedUser,
@@ -51,7 +52,8 @@ export class AdminController {
 
   @Get('stats')
   @ApiOperation({
-    summary: 'Thống kê hệ thống: số lượng user theo role, số phòng thi, số lượt gọi AI',
+    summary:
+      'Thống kê hệ thống: số lượng user theo role, số phòng thi, số lượt gọi AI',
   })
   getStats() {
     return this.adminService.getStats();

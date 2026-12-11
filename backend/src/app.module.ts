@@ -10,6 +10,8 @@ import { AdminModule } from './modules/admin/admin.module';
 import { AiModule } from './modules/ai/ai.module';
 import { AttemptsModule } from './modules/attempts/attempts.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { ClassesModule } from './modules/classes/classes.module';
+import { ExamsModule } from './modules/exams/exams.module';
 import { ProctorModule } from './modules/proctor/proctor.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { QuestionsModule } from './modules/questions/questions.module';
@@ -35,6 +37,8 @@ import { PrismaModule } from './prisma/prisma.module';
     AdminModule,
     QuestionsModule,
     AiModule,
+    ExamsModule,
+    ClassesModule,
     RoomsModule,
     AttemptsModule,
     ProctorModule,

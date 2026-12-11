@@ -14,13 +14,21 @@ import {
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { getApiErrorMessage } from '@/lib/api';
 import { examService } from '@/services/exam.service';
 import { roomService } from '@/services/room.service';
 import type { RoomListItem } from '@/types/room';
 
 export default function PresentRoomPinPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+      <PresentRoomPinPageContent />
+    </Suspense>
+  );
+}
+
+function PresentRoomPinPageContent() {
   const params = useParams<{ id: string }>();
   const roomId = Number(params.id);
 

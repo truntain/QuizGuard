@@ -14,7 +14,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { useParams, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   LockedAttemptOverlay,
   ViolationModal,
@@ -27,6 +27,14 @@ import { examService } from '@/services/exam.service';
 import type { AttemptSession } from '@/types/exam';
 
 export default function ExamAttemptPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-100" />}>
+      <ExamAttemptPageContent />
+    </Suspense>
+  );
+}
+
+function ExamAttemptPageContent() {
   const params = useParams<{ roomId: string }>();
   const router = useRouter();
   const roomId = Number(params.roomId);

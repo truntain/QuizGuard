@@ -33,7 +33,8 @@ export class AiController {
   @Post('jobs')
   @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({
-    summary: 'Tạo phiên sinh câu hỏi AI từ văn bản/gói tri thức (trả 202 jobId)',
+    summary:
+      'Tạo phiên sinh câu hỏi AI từ văn bản/gói tri thức (trả 202 jobId)',
   })
   createJob(
     @CurrentUser() user: AuthenticatedUser,

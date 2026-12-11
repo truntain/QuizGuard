@@ -83,12 +83,12 @@ export const userAdminService = {
 
   async updateAdminUser(
     id: number,
-    payload: { status?: UserStatus; role?: UserRole },
+    payload: { status: UserStatus },
   ): Promise<{ message: string; user: ProfileUser }> {
-    return apiPatch<
-      { message: string; user: ProfileUser },
-      { status?: UserStatus; role?: UserRole }
-    >(ENDPOINTS.admin.userById(id), payload);
+    return apiPatch<{ message: string; user: ProfileUser }, { status: UserStatus }>(
+      ENDPOINTS.admin.userById(id),
+      payload,
+    );
   },
 
   async getAdminStats(): Promise<AdminStatsResponse> {

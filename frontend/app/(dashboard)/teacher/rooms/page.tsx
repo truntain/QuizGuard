@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { TeacherShell } from '@/components/layout/RoleShells';
 import { getApiErrorMessage } from '@/lib/api';
 import { examService } from '@/services/exam.service';
 import { roomService } from '@/services/room.service';
@@ -154,10 +155,14 @@ export default function TeacherRoomsPage() {
 
   if (!loading && !isAuthed) {
     return (
-      <main className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <form
-          onSubmit={handleQuickLogin}
-          className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm p-8 space-y-4"
+      <TeacherShell
+        title="Quản lý Phòng thi PIN"
+        subtitle="Đăng nhập tài khoản Giảng viên để xem và quản lý phòng thi."
+      >
+        <div className="flex justify-center py-8">
+          <form
+            onSubmit={handleQuickLogin}
+            className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm p-8 space-y-4"
         >
           <h1 className="text-xl font-bold text-slate-900">
             Đăng nhập Giảng viên
@@ -197,46 +202,45 @@ export default function TeacherRoomsPage() {
           <button
             type="submit"
             disabled={loginLoading}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold py-2.5"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E2B3B] hover:bg-slate-800 disabled:opacity-60 text-white font-bold py-3 text-sm transition"
           >
             <LogIn className="w-4 h-4" />
-            {loginLoading ? 'Đang đăng nhập...' : 'Đăng nhập'}
+            {loginLoading ? 'Đang đăng nhập...' : 'Đăng nhập Giảng viên'}
           </button>
-        </form>
-      </main>
+          </form>
+        </div>
+      </TeacherShell>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 lg:p-8">
-      <div className="max-w-6xl mx-auto space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">
-              Quản lý Phòng thi PIN
-            </h1>
-            <p className="text-sm text-slate-500 mt-0.5">
-              {user ? `Giảng viên: ${user.fullName} · ` : ''}
-              Tạo phòng thi, mở/đóng phòng và trình chiếu mã PIN cho lớp.
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => void loadRooms()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 px-3.5 py-2.5 text-sm font-medium"
-            >
-              <RefreshCw className="w-4 h-4" />
-              Làm mới
-            </button>
-            <Link
-              href="/teacher/rooms/new"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 text-sm font-semibold shadow-sm"
-            >
-              <Plus className="w-4 h-4" />
-              Tạo phòng thi mới
-            </Link>
-          </div>
+    <TeacherShell
+      title="Quản lý Phòng thi PIN"
+      subtitle={
+        user
+          ? `Giảng viên: ${user.fullName} · Tạo phòng thi, mở/đóng phòng và trình chiếu mã PIN cho lớp.`
+          : 'Tạo phòng thi, mở/đóng phòng và trình chiếu mã PIN cho lớp.'
+      }
+      actions={
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={() => void loadRooms()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 px-4 py-2 text-sm font-semibold transition"
+          >
+            <RefreshCw className="w-4 h-4" />
+            Làm mới
+          </button>
+          <Link
+            href="/teacher/rooms/new"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 text-base font-bold shadow-sm transition"
+          >
+            <Plus className="w-4 h-4" />
+            Tạo phòng thi mới
+          </Link>
         </div>
+      }
+    >
+      <div className="space-y-6">
 
         {error && (
           <div className="flex items-start gap-2 rounded-xl bg-red-50 border border-red-200 p-4 text-sm text-red-700">
@@ -331,7 +335,7 @@ export default function TeacherRoomsPage() {
                           )
                         }
                         disabled={busy}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-3.5 py-2 text-xs font-semibold"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-3.5 py-2 text-sm font-semibold"
                       >
                         <Play className="w-3.5 h-3.5" />
                         Mở phòng ngay
@@ -343,7 +347,7 @@ export default function TeacherRoomsPage() {
                       room.status === 'open') && (
                       <Link
                         href={`/teacher/rooms/${room.id}/present`}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 text-xs font-semibold"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 text-sm font-semibold"
                       >
                         <MonitorPlay className="w-3.5 h-3.5" />
                         Chiếu PIN / QR
@@ -359,7 +363,7 @@ export default function TeacherRoomsPage() {
                             )
                           }
                           disabled={busy}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-2 text-xs font-semibold"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-2 text-sm font-semibold"
                         >
                           <PlusCircle className="w-3.5 h-3.5" />
                           +10 phút
@@ -367,7 +371,7 @@ export default function TeacherRoomsPage() {
 
                         <Link
                           href={`/teacher/rooms/${room.id}/monitor`}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-2 text-xs font-semibold"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-2 text-sm font-semibold"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           Giám sát
@@ -380,7 +384,7 @@ export default function TeacherRoomsPage() {
                             )
                           }
                           disabled={busy}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white px-3.5 py-2 text-xs font-semibold"
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white px-3.5 py-2 text-sm font-semibold"
                         >
                           <Lock className="w-3.5 h-3.5" />
                           Đóng phòng
@@ -396,7 +400,7 @@ export default function TeacherRoomsPage() {
                           )
                         }
                         disabled={busy}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white px-3.5 py-2 text-xs font-semibold"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white px-3.5 py-2 text-sm font-semibold"
                       >
                         <Send className="w-3.5 h-3.5" />
                         Công bố điểm
@@ -407,7 +411,7 @@ export default function TeacherRoomsPage() {
                       room.status === 'published') && (
                       <Link
                         href={`/teacher/rooms/${room.id}/results`}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-2 text-xs font-semibold"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-2 text-sm font-semibold"
                       >
                         <BarChart3 className="w-3.5 h-3.5" />
                         Phổ điểm & Kết quả
@@ -420,6 +424,6 @@ export default function TeacherRoomsPage() {
           </div>
         )}
       </div>
-    </div>
+    </TeacherShell>
   );
 }

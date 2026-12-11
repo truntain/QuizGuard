@@ -78,7 +78,7 @@ export default function StudentHistoryPage() {
           </div>
           <Link
             href="/join"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white hover:bg-[#4338CA]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#4F46E5] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4338CA]"
           >
             Nhập PIN vào thi
             <ArrowRight className="h-3.5 w-3.5" />
@@ -103,7 +103,7 @@ export default function StudentHistoryPage() {
             <p className="mt-3 text-sm font-semibold text-[#0F172A]">
               Bạn chưa tham gia bài thi nào
             </p>
-            <p className="mt-1 text-xs text-[#64748B]">
+            <p className="mt-1 text-sm text-[#64748B]">
               Hãy nhập mã PIN 6 chữ số từ giảng viên để bắt đầu làm bài.
             </p>
           </div>
@@ -136,7 +136,7 @@ export default function StudentHistoryPage() {
                         <p className="font-semibold text-[#0F172A]">
                           {item.roomTitle}
                         </p>
-                        <p className="font-mono text-xs text-[#64748B]">
+                        <p className="font-mono text-sm text-[#64748B]">
                           PIN: {item.pin} · {item.durationMinutes} phút
                         </p>
                       </td>
@@ -147,20 +147,20 @@ export default function StudentHistoryPage() {
                           {st.text}
                         </span>
                       </td>
-                      <td className="px-5 py-4 font-mono text-sm font-bold text-[#4F46E5]">
+                      <td className="px-5 py-4 font-mono text-base font-bold text-[#4F46E5]">
                         {item.resultVisibility === 'none'
                           ? 'Chưa công bố'
                           : item.score !== null
                             ? `${item.score.toFixed(2)} / 10`
                             : '—'}
                       </td>
-                      <td className="px-5 py-4 font-mono text-xs text-[#334155]">
+                      <td className="px-5 py-4 font-mono text-sm text-[#334155]">
                         {item.resultVisibility === 'none' ||
                         item.correctCount === null
                           ? '—'
                           : `${item.correctCount} / ${item.totalQuestions}`}
                       </td>
-                      <td className="px-5 py-4 font-mono text-xs font-bold">
+                      <td className="px-5 py-4 font-mono text-sm font-bold">
                         <span
                           className={`inline-flex items-center gap-1 ${
                             item.violationCount > 0
@@ -172,7 +172,7 @@ export default function StudentHistoryPage() {
                           {item.violationCount}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-xs text-[#64748B]">
+                      <td className="px-5 py-4 text-sm text-[#64748B]">
                         <span className="inline-flex items-center gap-1">
                           <Clock className="h-3.5 w-3.5" />
                           {new Date(item.startedAt).toLocaleString('vi-VN')}
@@ -182,7 +182,7 @@ export default function StudentHistoryPage() {
                         {isActive ? (
                           <Link
                             href={`/exam/${item.roomId}/attempt`}
-                            className="inline-flex items-center gap-1 rounded-xl bg-[#4F46E5] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#4338CA]"
+                            className="inline-flex items-center gap-1 rounded-xl bg-[#4F46E5] px-3 py-1.5 text-sm font-semibold text-white hover:bg-[#4338CA]"
                           >
                             Làm tiếp
                             <ArrowRight className="h-3.5 w-3.5" />
@@ -190,7 +190,7 @@ export default function StudentHistoryPage() {
                         ) : (
                           <Link
                             href={`/student/attempts/${item.attemptId}`}
-                            className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                            className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
                           >
                             Xem kết quả
                             <ArrowRight className="h-3.5 w-3.5" />

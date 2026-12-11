@@ -73,7 +73,7 @@ export default function RegisterPage() {
     <div className="flex min-h-screen flex-col bg-[#FFFBF5] text-slate-900">
       {/* Top Navbar matching Home Page & Figma S03 */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#1E2B3B] text-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-10">
           <Link href="/" className="flex items-center gap-2.5 group">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-sm transition group-hover:scale-105">
               <ShieldCheck className="h-5 w-5 text-emerald-600" />

@@ -274,7 +274,7 @@ export default function AiGeneratePage() {
               >
                 {s.label}
               </span>
-              {idx < 2 && <span className="text-xs text-slate-400">→</span>}
+              {idx < 2 && <span className="text-sm text-slate-400">→</span>}
             </div>
           ))}
         </div>
@@ -313,7 +313,7 @@ export default function AiGeneratePage() {
                 <button
                   type="button"
                   onClick={() => setInputMode('file')}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
                     inputMode === 'file'
                       ? 'bg-[#4F46E5] text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -325,7 +325,7 @@ export default function AiGeneratePage() {
                 <button
                   type="button"
                   onClick={() => setInputMode('paste')}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
                     inputMode === 'paste'
                       ? 'bg-[#4F46E5] text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -352,14 +352,14 @@ export default function AiGeneratePage() {
                         : 'border-slate-300 bg-slate-50/60 hover:border-[#4F46E5] hover:bg-indigo-50/30'
                     }`}
                   >
-                    <span className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 font-mono text-[11px] font-bold text-[#4F46E5]">
+                    <span className="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 font-mono text-xs font-bold text-[#4F46E5]">
                       KHÔNG GIỚI HẠN DUNG LƯỢNG · XỬ LÝ TẠI TRÌNH DUYỆT
                     </span>
                     <FileUp className="mt-4 h-9 w-9 text-[#4F46E5]" />
-                    <p className="mt-3 text-sm font-bold text-slate-900">
+                    <p className="mt-3 text-base font-bold text-slate-900">
                       Kéo thả file PDF, DOCX, PPTX, TXT vào đây hoặc bấm để chọn
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-sm text-slate-500">
                       Trình duyệt tự tách văn bản theo từng trang (hỗ trợ cả PDF
                       scan) — file gốc không đẩy lên server.
                     </p>
@@ -378,7 +378,7 @@ export default function AiGeneratePage() {
                   {/* Extraction Progress */}
                   {extracting && extractProgress && (
                     <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4">
-                      <div className="flex items-center gap-2 text-xs font-semibold text-[#4F46E5]">
+                      <div className="flex items-center gap-2 text-sm font-semibold text-[#4F46E5]">
                         <Loader2 className="h-4 w-4 animate-spin" />
                         <span>{extractProgress.message}</span>
                       </div>
@@ -398,10 +398,10 @@ export default function AiGeneratePage() {
                     <div className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-5">
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-slate-900">
+                          <p className="truncate text-base font-bold text-slate-900">
                             {extractedDoc.fileName}
                           </p>
-                          <p className="font-mono text-xs text-slate-500">
+                          <p className="font-mono text-sm text-slate-500">
                             {(extractedDoc.fileSizeBytes / (1024 * 1024)).toFixed(
                               2,
                             )}{' '}
@@ -420,19 +420,19 @@ export default function AiGeneratePage() {
 
                       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                         <div className="rounded-xl border border-slate-200 bg-white p-3">
-                          <p className="text-[11px] text-slate-500">Số trang</p>
+                          <p className="text-sm text-slate-500">Số trang</p>
                           <p className="mt-0.5 font-mono text-lg font-bold text-slate-900">
                             {extractedDoc.pageCount}
                           </p>
                         </div>
                         <div className="rounded-xl border border-slate-200 bg-white p-3">
-                          <p className="text-[11px] text-slate-500">Số từ</p>
+                          <p className="text-sm text-slate-500">Số từ</p>
                           <p className="mt-0.5 font-mono text-lg font-bold text-slate-900">
                             {extractedDoc.wordCount.toLocaleString()}
                           </p>
                         </div>
                         <div className="rounded-xl border border-slate-200 bg-white p-3">
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-sm text-slate-500">
                             Trang scan OCR
                           </p>
                           <p className="mt-0.5 font-mono text-lg font-bold text-[#4F46E5]">
@@ -440,7 +440,7 @@ export default function AiGeneratePage() {
                           </p>
                         </div>
                         <div className="rounded-xl border border-slate-200 bg-white p-3">
-                          <p className="text-[11px] text-slate-500">
+                          <p className="text-sm text-slate-500">
                             Ước tính Token
                           </p>
                           <p className="mt-0.5 font-mono text-lg font-bold text-amber-600">
@@ -450,7 +450,7 @@ export default function AiGeneratePage() {
                       </div>
 
                       {/* Page Range Selector */}
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-slate-700">
+                      <div className="flex flex-wrap items-center gap-3 text-sm text-slate-700">
                         <span className="font-semibold">
                           Khoảng trang chọn sinh:
                         </span>
@@ -460,7 +460,7 @@ export default function AiGeneratePage() {
                           max={extractedDoc.pageCount}
                           value={pageFrom}
                           onChange={(e) => setPageFrom(Number(e.target.value))}
-                          className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs"
+                          className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-sm"
                         />
                         <span>đến</span>
                         <input
@@ -469,7 +469,7 @@ export default function AiGeneratePage() {
                           max={extractedDoc.pageCount}
                           value={pageTo}
                           onChange={(e) => setPageTo(Number(e.target.value))}
-                          className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-xs"
+                          className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-sm"
                         />
                         <span className="text-slate-500">
                           (tối đa {extractedDoc.pageCount} trang)
@@ -478,10 +478,10 @@ export default function AiGeneratePage() {
 
                       {/* Preview snippet */}
                       <div className="rounded-xl border border-slate-200 bg-white p-3">
-                        <p className="mb-1 text-[11px] font-semibold uppercase text-slate-400">
+                        <p className="mb-1 text-sm font-semibold uppercase text-slate-400">
                           Xem trước văn bản trích xuất (Trang {pageFrom})
                         </p>
-                        <p className="line-clamp-4 text-xs leading-relaxed text-slate-600">
+                        <p className="line-clamp-4 text-sm leading-relaxed text-slate-600">
                           {extractedDoc.pages.find((p) => p.page === pageFrom)
                             ?.text ?? extractedDoc.pages[0]?.text}
                         </p>
@@ -492,7 +492,7 @@ export default function AiGeneratePage() {
               ) : (
                 <div className="space-y-4">
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-600">
+                    <label className="mb-1 block text-sm font-semibold text-slate-600">
                       Tên tài liệu nguồn
                     </label>
                     <input
@@ -504,7 +504,7 @@ export default function AiGeneratePage() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-slate-600">
+                    <label className="mb-1 block text-sm font-semibold text-slate-600">
                       Nội dung tài liệu (dán văn bản trực tiếp)
                     </label>
                     <textarea
@@ -521,11 +521,11 @@ export default function AiGeneratePage() {
 
             {/* Right 5 cols: Configuration */}
             <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5">
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-slate-900">
                 Cấu hình sinh câu hỏi
               </h2>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                <label className="mb-1 block text-sm font-semibold text-slate-600">
                   Số lượng câu hỏi (1 – 50)
                 </label>
                 <input
@@ -538,7 +538,7 @@ export default function AiGeneratePage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                <label className="mb-1 block text-sm font-semibold text-slate-600">
                   Độ khó
                 </label>
                 <select
@@ -557,7 +557,7 @@ export default function AiGeneratePage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                <label className="mb-1 block text-sm font-semibold text-slate-600">
                   Loại câu hỏi
                 </label>
                 <select
@@ -575,14 +575,14 @@ export default function AiGeneratePage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
+                <label className="mb-1 block text-sm font-semibold text-slate-600">
                   Gắn Tags tự động (cách nhau dấu phẩy)
                 </label>
                 <input
                   type="text"
                   value={tags}
                   onChange={(e) => setTags(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono text-xs"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono text-sm"
                 />
               </div>
 
@@ -608,7 +608,7 @@ export default function AiGeneratePage() {
             <h2 className="mt-4 text-lg font-bold text-slate-900">
               AI đang xử lý Job #{jobId} ({jobStatus?.progress ?? 0}%)
             </h2>
-            <p className="mt-1 font-mono text-xs text-slate-500">
+            <p className="mt-1 font-mono text-sm text-slate-500">
               Trạng thái: {jobStatus?.status ?? 'queued'} · Đoạn{' '}
               {jobStatus?.doneChunks ?? 0}/{jobStatus?.totalChunks ?? 1}
             </p>
@@ -625,7 +625,7 @@ export default function AiGeneratePage() {
         {step === 3 && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
-              <div className="text-sm font-bold text-slate-900">
+              <div className="text-base font-bold text-slate-900">
                 Job #{jobId} · Đã chọn{' '}
                 <span className="font-mono text-[#4F46E5]">
                   {selectedIds.length}/{drafts.length}
@@ -636,7 +636,7 @@ export default function AiGeneratePage() {
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
                 >
                   Tạo phiên mới
                 </button>
@@ -644,7 +644,7 @@ export default function AiGeneratePage() {
                   type="button"
                   disabled={approving || selectedIds.length === 0}
                   onClick={() => void handleApprove()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-4 w-4" />
                   {approving
@@ -663,7 +663,7 @@ export default function AiGeneratePage() {
                     className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
                   >
                     <div className="mb-3 flex items-center justify-between">
-                      <label className="flex items-center gap-2 text-xs font-semibold text-[#4F46E5]">
+                      <label className="flex items-center gap-2 text-sm font-semibold text-[#4F46E5]">
                         <input
                           type="checkbox"
                           checked={checked}
@@ -684,7 +684,7 @@ export default function AiGeneratePage() {
                         type="button"
                         disabled={regenId === d.id}
                         onClick={() => void handleRegenerate(d.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
                       >
                         <RefreshCw
                           className={`h-3 w-3 ${regenId === d.id ? 'animate-spin' : ''}`}
@@ -701,7 +701,7 @@ export default function AiGeneratePage() {
                       {d.options.map((opt, i) => (
                         <div
                           key={opt.id ?? i}
-                          className={`rounded-xl border px-3.5 py-2 text-xs ${
+                          className={`rounded-xl border px-4 py-2.5 text-sm ${
                             opt.isCorrect
                               ? 'border-emerald-200 bg-emerald-50 font-semibold text-emerald-700'
                               : 'border-slate-200 bg-slate-50 text-slate-600'

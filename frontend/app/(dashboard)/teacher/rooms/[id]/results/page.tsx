@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { getApiErrorMessage } from '@/lib/api';
 import {
@@ -29,6 +29,14 @@ function formatDuration(seconds: number) {
 }
 
 export default function RoomResultsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" />}>
+      <RoomResultsPageContent />
+    </Suspense>
+  );
+}
+
+function RoomResultsPageContent() {
   const params = useParams<{ id: string }>();
   const roomId = Number(params.id);
 
@@ -138,7 +146,7 @@ export default function RoomResultsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/teacher/rooms/${roomId}/monitor`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-[#0F172A] transition hover:bg-[#F8FAFC]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] transition hover:bg-[#F8FAFC]"
           >
             <MonitorPlay className="h-4 w-4" />
             Giám sát phòng
@@ -147,7 +155,7 @@ export default function RoomResultsPage() {
             type="button"
             disabled={exporting}
             onClick={() => void handleExport()}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#15803D] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#166534] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#166534] disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
             {exporting ? 'Đang xuất Excel...' : 'Xuất báo cáo Excel (.xlsx)'}
@@ -173,7 +181,7 @@ export default function RoomResultsPage() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`rounded-xl px-4 py-2 text-xs font-semibold transition ${
+              className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
                 tab === t.id
                   ? 'bg-[#4F46E5] text-white'
                   : 'border border-[#E2E8F0] bg-white text-[#334155] hover:bg-[#F8FAFC]'
@@ -217,7 +225,7 @@ export default function RoomResultsPage() {
               key={k.l}
               className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm"
             >
-              <p className="text-xs font-medium text-[#64748B]">{k.l}</p>
+              <p className="text-sm font-medium text-[#64748B]">{k.l}</p>
               <p className={`mt-1.5 font-mono text-xl font-bold ${k.c}`}>
                 {k.v}
               </p>
@@ -229,7 +237,7 @@ export default function RoomResultsPage() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
             {/* Score Histogram */}
             <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm lg:col-span-8">
-              <h2 className="text-base font-bold text-[#0F172A]">
+              <h2 className="text-lg font-bold text-[#0F172A]">
                 Biểu đồ Histogram Phổ điểm (Thang 10)
               </h2>
               <div className="mt-8 flex h-64 items-end justify-between gap-2 sm:gap-3">
@@ -249,7 +257,7 @@ export default function RoomResultsPage() {
                       key={bin.label}
                       className="flex flex-1 flex-col items-center gap-2"
                     >
-                      <span className="font-mono text-xs font-bold text-[#0F172A]">
+                      <span className="font-mono text-sm font-bold text-[#0F172A]">
                         {bin.count}
                       </span>
                       <div className="flex h-48 w-full items-end">
@@ -258,7 +266,7 @@ export default function RoomResultsPage() {
                           style={{ height: `${hPct}%` }}
                         />
                       </div>
-                      <span className="font-mono text-[11px] font-medium text-[#64748B]">
+                      <span className="font-mono text-sm font-medium text-[#64748B]">
                         {bin.label}
                       </span>
                     </div>
@@ -269,12 +277,12 @@ export default function RoomResultsPage() {
 
             {/* Top 3 Hardest */}
             <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm lg:col-span-4">
-              <h2 className="text-base font-bold text-[#0F172A]">
+              <h2 className="text-lg font-bold text-[#0F172A]">
                 Top 3 câu hỏi sai nhiều nhất
               </h2>
               <div className="mt-4 space-y-3">
                 {hardestQuestions.length === 0 ? (
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-sm text-[#64748B]">
                     Chưa có dữ liệu câu hỏi.
                   </p>
                 ) : (
@@ -284,14 +292,14 @@ export default function RoomResultsPage() {
                       className="rounded-xl bg-[#F8FAFC] p-3.5"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs font-bold text-[#0F172A]">
+                        <span className="font-mono text-sm font-bold text-[#0F172A]">
                           Câu #{item.orderNumber}
                         </span>
-                        <span className="rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#C81E1E]">
+                        <span className="rounded-full border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-0.5 font-mono text-xs font-bold text-[#C81E1E]">
                           {item.correctRate}% đúng
                         </span>
                       </div>
-                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#334155]">
+                      <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#334155]">
                         {item.content}
                       </p>
                     </div>
@@ -321,7 +329,7 @@ export default function RoomResultsPage() {
                 </div>
               ) : (
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-bold uppercase text-[#64748B]">
+                  <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-sm font-bold uppercase text-[#64748B]">
                     <tr>
                       <th className="px-5 py-3">MSSV</th>
                       <th className="px-5 py-3">Họ tên</th>
@@ -335,22 +343,22 @@ export default function RoomResultsPage() {
                   <tbody className="divide-y divide-[#E2E8F0]">
                     {filteredStudents.map((s) => (
                     <tr key={s.attemptId} className="hover:bg-[#F8FAFC]/60">
-                      <td className="px-5 py-3.5 font-mono text-xs text-[#64748B]">
+                      <td className="px-5 py-3.5 font-mono text-sm text-[#64748B]">
                         {s.studentCode}
                       </td>
                       <td className="px-5 py-3.5 font-semibold text-[#0F172A]">
                         {s.fullName}
                       </td>
-                      <td className="px-5 py-3.5 font-mono text-sm font-bold text-[#4F46E5]">
+                      <td className="px-5 py-3.5 font-mono text-base font-bold text-[#4F46E5]">
                         {s.score.toFixed(2)}
                       </td>
-                      <td className="px-5 py-3.5 font-mono text-xs">
+                      <td className="px-5 py-3.5 font-mono text-sm">
                         {s.correctCount}/{s.totalQuestions}
                       </td>
-                      <td className="px-5 py-3.5 font-mono text-xs text-[#334155]">
+                      <td className="px-5 py-3.5 font-mono text-sm text-[#334155]">
                         {formatDuration(s.durationSeconds)}
                       </td>
-                      <td className="px-5 py-3.5 font-mono text-xs font-bold">
+                      <td className="px-5 py-3.5 font-mono text-sm font-bold">
                         <span
                           className={
                             s.violationCount >= 3
@@ -370,7 +378,7 @@ export default function RoomResultsPage() {
                           onClick={() =>
                             void handleViewStudentAttempt(s.attemptId)
                           }
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
                         >
                           <Eye className="h-3.5 w-3.5" />
                           Xem bài
@@ -393,11 +401,11 @@ export default function RoomResultsPage() {
                 className="rounded-2xl border border-[#E2E8F0] bg-white p-5 shadow-sm"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-bold text-[#4F46E5]">
+                  <span className="font-mono text-sm font-bold text-[#4F46E5]">
                     Câu #{item.orderNumber} · {item.difficulty}
                   </span>
                   <span
-                    className={`font-mono text-xs font-bold ${
+                    className={`font-mono text-sm font-bold ${
                       item.correctRate < 50
                         ? 'text-[#C81E1E]'
                         : 'text-[#15803D]'
@@ -428,11 +436,11 @@ export default function RoomResultsPage() {
           <div className="flex max-h-[88vh] w-full max-w-3xl flex-col rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4">
               <div>
-                <h3 className="text-base font-bold text-[#0F172A]">
+                <h3 className="text-lg font-bold text-[#0F172A]">
                   Chi tiết bài làm: {detailModal.student?.fullName} (
                   {detailModal.student?.studentCode})
                 </h3>
-                <p className="font-mono text-xs text-[#64748B]">
+                <p className="font-mono text-sm text-[#64748B]">
                   Điểm: {detailModal.score?.toFixed(2) ?? '—'}/10 · Đúng{' '}
                   {detailModal.correctCount}/{detailModal.totalQuestions} câu ·
                   Vi phạm: {detailModal.violationCount}
@@ -457,15 +465,15 @@ export default function RoomResultsPage() {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-bold text-[#0F172A]">
+                    <span className="font-mono text-sm font-bold text-[#0F172A]">
                       Câu #{q.orderNumber}
                     </span>
                     {q.isCorrect ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[#15803D]">
+                      <span className="inline-flex items-center gap-1 text-sm font-bold text-[#15803D]">
                         <CheckCircle2 className="h-4 w-4" /> Đúng
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[#C81E1E]">
+                      <span className="inline-flex items-center gap-1 text-sm font-bold text-[#C81E1E]">
                         <XCircle className="h-4 w-4" /> Sai
                       </span>
                     )}
@@ -479,7 +487,7 @@ export default function RoomResultsPage() {
                       return (
                         <div
                           key={opt.id}
-                          className={`rounded-lg border px-3 py-2 text-xs ${
+                          className={`rounded-lg border px-4 py-2 text-sm ${
                             opt.isCorrect
                               ? 'border-[#BBF7D0] bg-[#ECFDF3] font-semibold text-[#15803D]'
                               : chosen
@@ -495,7 +503,7 @@ export default function RoomResultsPage() {
                     })}
                   </div>
                   {q.explanation && (
-                    <p className="mt-2 text-xs italic text-[#475569]">
+                    <p className="mt-2 text-sm italic text-[#475569]">
                       Giải thích: {q.explanation}
                     </p>
                   )}

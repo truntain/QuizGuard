@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import type { Socket } from 'socket.io-client';
 import { DashboardShell } from '@/components/layout/DashboardShell';
 import { getApiErrorMessage } from '@/lib/api';
@@ -89,6 +89,14 @@ function formatViolationSummary(
 }
 
 export default function MonitorRoomPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC]" />}>
+      <MonitorRoomPageContent />
+    </Suspense>
+  );
+}
+
+function MonitorRoomPageContent() {
   const params = useParams<{ id: string }>();
   const roomId = Number(params.id);
 
@@ -377,7 +385,7 @@ export default function MonitorRoomPage() {
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold ${
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-sm font-semibold ${
               socketConnected
                 ? 'border-[#BBF7D0] bg-[#ECFDF3] text-[#15803D]'
                 : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]'
@@ -394,7 +402,7 @@ export default function MonitorRoomPage() {
             type="button"
             disabled={busyAction}
             onClick={() => void handleExtendRoom()}
-            className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-50"
           >
             <Clock className="h-3.5 w-3.5" />
             +10 phút
@@ -402,14 +410,14 @@ export default function MonitorRoomPage() {
           <button
             type="button"
             onClick={() => setShowAnnounceBox((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-xl border border-[#C7D2FE] bg-[#EEF2FF] px-3 py-2 text-xs font-semibold text-[#4F46E5] hover:bg-[#E0E7FF]"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#C7D2FE] bg-[#EEF2FF] px-4 py-2 text-sm font-semibold text-[#4F46E5] hover:bg-[#E0E7FF]"
           >
             <Megaphone className="h-3.5 w-3.5" />
             Nhắc cả lớp
           </button>
           <Link
             href={`/teacher/rooms/${roomId}/results`}
-            className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
           >
             <BarChart3 className="h-3.5 w-3.5" />
             Phổ điểm
@@ -418,7 +426,7 @@ export default function MonitorRoomPage() {
             type="button"
             disabled={busyAction || room.status === 'closed'}
             onClick={() => void handleCloseRoom()}
-            className="inline-flex items-center gap-1 rounded-xl bg-[#C81E1E] px-3 py-2 text-xs font-semibold text-white hover:bg-[#991B1B] disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-xl bg-[#C81E1E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#991B1B] disabled:opacity-50"
           >
             <OctagonX className="h-3.5 w-3.5" />
             Đóng phòng
@@ -430,7 +438,7 @@ export default function MonitorRoomPage() {
         {/* Left Monitor Table (8 cols) */}
         <div className="space-y-5 xl:col-span-8">
           {liveAlert && (
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs font-semibold text-[#C81E1E]">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm font-semibold text-[#C81E1E]">
               <span className="flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 CẢNH BÁO REALTIME: {liveAlert}
@@ -438,7 +446,7 @@ export default function MonitorRoomPage() {
               <button
                 type="button"
                 onClick={() => setLiveAlert(null)}
-                className="shrink-0 font-mono text-[11px] underline"
+                className="shrink-0 font-mono text-sm underline"
               >
                 Ẩn
               </button>
@@ -446,7 +454,7 @@ export default function MonitorRoomPage() {
           )}
 
           {notice && (
-            <div className="rounded-xl border border-[#C7D2FE] bg-[#EEF2FF] px-4 py-2.5 text-xs font-semibold text-[#4F46E5]">
+            <div className="rounded-xl border border-[#C7D2FE] bg-[#EEF2FF] px-4 py-2.5 text-sm font-semibold text-[#4F46E5]">
               {notice}
             </div>
           )}
@@ -458,13 +466,13 @@ export default function MonitorRoomPage() {
                 value={announceText}
                 onChange={(e) => setAnnounceText(e.target.value)}
                 placeholder="Nhập nội dung nhắc nhở gửi tới tất cả sinh viên đang thi..."
-                className="flex-1 rounded-xl border border-[#E2E8F0] px-3 py-2 text-xs focus:border-[#4F46E5] focus:outline-none"
+                className="flex-1 rounded-xl border border-[#E2E8F0] px-4 py-2 text-sm focus:border-[#4F46E5] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleSendAnnouncement}
                 disabled={!announceText.trim() || !socketConnected}
-                className="rounded-xl bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white hover:bg-[#4338CA] disabled:opacity-40"
+                className="rounded-xl bg-[#4F46E5] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#4338CA] disabled:opacity-40"
               >
                 Gửi ngay
               </button>
@@ -483,7 +491,7 @@ export default function MonitorRoomPage() {
                 key={k.l}
                 className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm"
               >
-                <p className="text-xs font-medium text-[#64748B]">{k.l}</p>
+                <p className="text-sm font-medium text-[#64748B]">{k.l}</p>
                 <p className={`mt-1 font-mono text-2xl font-bold ${k.c}`}>
                   {k.v}
                 </p>
@@ -511,7 +519,7 @@ export default function MonitorRoomPage() {
               </div>
             ) : (
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-bold uppercase text-[#64748B]">
+                <thead className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-sm font-bold uppercase text-[#64748B]">
                   <tr>
                     <th className="px-4 py-3">Sinh viên / MSSV</th>
                     <th className="px-4 py-3">Trạng thái</th>
@@ -544,7 +552,7 @@ export default function MonitorRoomPage() {
                           <p className="font-semibold text-[#0F172A]">
                             {s.fullName}
                           </p>
-                          <p className="font-mono text-xs text-[#64748B]">
+                          <p className="font-mono text-sm text-[#64748B]">
                             {s.studentCode}
                           </p>
                         </td>
@@ -555,11 +563,11 @@ export default function MonitorRoomPage() {
                             {st.label}
                           </span>
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs font-bold text-[#0F172A]">
+                        <td className="px-4 py-3 font-mono text-sm font-bold text-[#0F172A]">
                           {s.answeredCount} / {s.totalQuestions}
                         </td>
                         <td
-                          className={`px-4 py-3 font-mono text-xs font-bold ${
+                          className={`px-4 py-3 font-mono text-sm font-bold ${
                             s.violationCount >= s.maxViolations
                               ? 'text-[#C81E1E]'
                               : s.violationCount > 0
@@ -569,7 +577,7 @@ export default function MonitorRoomPage() {
                         >
                           {s.violationCount} / {s.maxViolations}
                         </td>
-                        <td className="px-4 py-3 text-xs text-[#334155]">
+                        <td className="px-4 py-3 text-sm text-[#334155]">
                           {lastLog
                             ? formatViolationSummary(
                                 lastLog.type,
@@ -579,7 +587,7 @@ export default function MonitorRoomPage() {
                         </td>
                         <td className="px-4 py-3 text-right">
                           <span
-                            className={`inline-block rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                            className={`inline-block rounded-lg px-2.5 py-1 text-sm font-semibold ${
                               isSel
                                 ? 'bg-[#4F46E5] text-white'
                                 : 'border border-[#E2E8F0] bg-white text-[#0F172A]'
@@ -605,24 +613,24 @@ export default function MonitorRoomPage() {
             </div>
           ) : (
             <>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 font-mono text-[11px] font-bold text-[#C81E1E]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 font-mono text-xs font-bold text-[#C81E1E]">
                 <ShieldAlert className="h-3.5 w-3.5" />
                 HỒ SƠ GIÁM SÁT THÍ SINH
               </span>
               <h2 className="mt-3 text-xl font-bold text-[#0F172A]">
                 {selected.fullName}
               </h2>
-              <p className="mt-0.5 font-mono text-xs text-[#64748B]">
+              <p className="mt-0.5 font-mono text-sm text-[#64748B]">
                 MSSV: {selected.studentCode} · Vi phạm: {selected.violationCount}/
                 {selected.maxViolations}
               </p>
 
               <div className="mt-5 space-y-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#334155]">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-[#334155]">
                   Lịch sử vi phạm (CheatLog Timeline)
                 </h3>
                 {selected.logs.length === 0 ? (
-                  <div className="rounded-xl border border-[#BBF7D0] bg-[#ECFDF3] p-4 text-xs font-medium text-[#15803D]">
+                  <div className="rounded-xl border border-[#BBF7D0] bg-[#ECFDF3] p-4 text-sm font-medium text-[#15803D]">
                     Thí sinh chưa ghi nhận vi phạm nào.
                   </div>
                 ) : (
@@ -637,7 +645,7 @@ export default function MonitorRoomPage() {
                         }`}
                       >
                         <p
-                          className={`font-mono text-xs font-bold ${
+                          className={`font-mono text-sm font-bold ${
                             log.severity === 'high'
                               ? 'text-[#C81E1E]'
                               : 'text-[#B45309]'
@@ -646,7 +654,7 @@ export default function MonitorRoomPage() {
                           {formatTime(log.occurredAt)} ·{' '}
                           {formatViolationSummary(log.type, log.durationMs)}
                         </p>
-                        <p className="mt-1 text-xs text-[#334155]">
+                        <p className="mt-1 text-sm text-[#334155]">
                           {log.questionIndex !== null
                             ? `Câu #${log.questionIndex + 1} · `
                             : ''}
@@ -659,14 +667,14 @@ export default function MonitorRoomPage() {
               </div>
 
               <div className="mt-6 space-y-2.5 border-t border-[#E2E8F0] pt-5">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#334155]">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-[#334155]">
                   Can thiệp trực tiếp của Giám thị
                 </h3>
                 <button
                   type="button"
                   disabled={busyAction || selected.status !== 'locked'}
                   onClick={() => void handleUnlock(selected.attemptId)}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#15803D] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#166534] disabled:opacity-40"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#166534] disabled:opacity-40"
                 >
                   <LockOpen className="h-4 w-4" />
                   Mở khóa cho thí sinh làm tiếp
@@ -679,7 +687,7 @@ export default function MonitorRoomPage() {
                       selected.status !== 'locked')
                   }
                   onClick={() => void handleExtendAttempt(selected, 5)}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#C7D2FE] bg-[#EEF2FF] px-4 py-2.5 text-xs font-semibold text-[#4F46E5] transition hover:bg-[#E0E7FF] disabled:opacity-40"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#C7D2FE] bg-[#EEF2FF] px-4 py-2.5 text-sm font-semibold text-[#4F46E5] transition hover:bg-[#E0E7FF] disabled:opacity-40"
                 >
                   <Clock className="h-4 w-4" />
                   Cộng thêm +5 phút làm bài
@@ -692,7 +700,7 @@ export default function MonitorRoomPage() {
                       selected.status !== 'locked')
                   }
                   onClick={() => void handleForceSubmit(selected.attemptId)}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C81E1E] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#991B1B] disabled:opacity-40"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C81E1E] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#991B1B] disabled:opacity-40"
                 >
                   <OctagonX className="h-4 w-4" />
                   Buộc nộp bài ngay lập tức

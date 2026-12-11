@@ -173,8 +173,7 @@ export class AiService {
       (sum, c) => sum + this.countWords(c.text),
       0,
     );
-    const pageCount =
-      dto.pages && dto.pages.length > 0 ? dto.pages.length : 1;
+    const pageCount = dto.pages && dto.pages.length > 0 ? dto.pages.length : 1;
     const imageCount =
       dto.pages?.filter((p) => Boolean(p.imageUrl || p.imageBase64)).length ??
       0;
@@ -205,7 +204,7 @@ export class AiService {
             text: c.text.slice(0, 8000),
             imageUrl: c.imageUrl,
           })),
-        } as unknown as Prisma.InputJsonValue,
+        },
       },
     });
 
@@ -481,7 +480,9 @@ export class AiService {
 
     if (!response.ok) {
       const errText = await response.text().catch(() => '');
-      throw new Error(`OpenAI HTTP ${response.status}: ${errText.slice(0, 200)}`);
+      throw new Error(
+        `OpenAI HTTP ${response.status}: ${errText.slice(0, 200)}`,
+      );
     }
 
     const body = (await response.json()) as {
@@ -633,7 +634,8 @@ export class AiService {
         options: [
           { content: snippet.slice(0, 140), isCorrect: true },
           {
-            content: 'Nội dung này không được đề cập và trái ngược với tài liệu.',
+            content:
+              'Nội dung này không được đề cập và trái ngược với tài liệu.',
             isCorrect: false,
           },
           {
@@ -724,10 +726,9 @@ export class AiService {
 
     const chunkSources = cfg.chunkSources ?? [];
     const targetPage = question.sourcePage ?? 1;
-    const matchedChunk =
-      chunkSources.find(
-        (c) => targetPage >= c.startPage && targetPage <= c.endPage,
-      ) ??
+    const matchedChunk = chunkSources.find(
+      (c) => targetPage >= c.startPage && targetPage <= c.endPage,
+    ) ??
       chunkSources[0] ?? {
         index: 0,
         startPage: targetPage,
@@ -744,14 +745,14 @@ export class AiService {
             language: cfg.language ?? 'vi',
           })
         : this.buildFallbackQuestions(
-          matchedChunk,
-          1,
-          {
-            difficulty: cfg.difficulty ?? 'mixed',
-            questionType: cfg.questionType ?? 'single',
-          },
-          Date.now() % 100,
-        );
+            matchedChunk,
+            1,
+            {
+              difficulty: cfg.difficulty ?? 'mixed',
+              questionType: cfg.questionType ?? 'single',
+            },
+            Date.now() % 100,
+          );
 
     const updated = await this.prisma.question.update({
       where: { id: questionId },

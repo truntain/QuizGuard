@@ -45,16 +45,19 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Copy */}
             <div className="lg:col-span-6 space-y-6">
-              <p className="text-xl sm:text-2xl font-medium text-slate-700">
-                Thi trực tuyến
-              </p>
-              <h1 className="text-5xl sm:text-6xl font-extrabold text-[#1E2B3B] leading-[1.08] tracking-tight">
-                đơn giản và
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-amber-900">
+                <span className="h-2 w-2 rounded-full bg-amber-500" />
+                Thi trực tuyến thông minh &amp; Chống gian lận realtime
+              </div>
+              <h1 className="text-5xl sm:text-6xl font-extrabold text-[#1E2B3B] leading-[1.1] tracking-tight">
+                Đơn giản và
                 <br />
-                an toàn
+                <span className="text-indigo-600 underline decoration-[#F7B764] decoration-4 underline-offset-8">
+                  An toàn
+                </span>
               </h1>
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-lg">
-                Dễ sử dụng và đáng tin cậy, <strong>QuizGuard</strong> giúp
+              <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-lg">
+                Dễ sử dụng và đáng tin cậy, <strong className="text-[#1E2B3B]">QuizGuard</strong> giúp
                 giảng viên tạo đề trắc nghiệm tự động bằng AI từ tài liệu bài
                 giảng và tổ chức phòng thi giám sát chống gian lận thời gian
                 thực.
@@ -62,14 +65,14 @@ export default function HomePage() {
 
               <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 pt-2">
                 <Link
-                  href="/teacher/rooms"
-                  className="inline-flex items-center justify-center rounded-full bg-[#1E2B3B] hover:bg-slate-800 text-white font-semibold px-7 py-3.5 text-sm shadow-sm transition"
+                  href="/teacher"
+                  className="inline-flex items-center justify-center rounded-full bg-[#1E2B3B] hover:bg-slate-800 text-white font-bold px-8 py-3.5 text-sm shadow-md transition"
                 >
                   Vào trang Giảng viên
                 </Link>
                 <Link
                   href="/join"
-                  className="inline-flex items-center justify-center rounded-full border border-slate-400 hover:border-slate-700 bg-white/80 hover:bg-white text-slate-800 font-semibold px-7 py-3.5 text-sm transition"
+                  className="inline-flex items-center justify-center rounded-full border-2 border-[#1E2B3B]/25 hover:border-[#1E2B3B] bg-white text-[#1E2B3B] font-bold px-8 py-3.5 text-sm shadow-sm transition"
                 >
                   Nhập mã PIN vào thi
                 </Link>
