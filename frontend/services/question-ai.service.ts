@@ -133,6 +133,43 @@ export const questionAiService = {
     language?: 'vi' | 'en';
     tags?: string[];
   }): Promise<{ jobId: number; status: string; mode: string; message: string }> {
+    // Gửi gói tri thức theo đúng chuẩn multipart/form-data (payload JSON + các ảnh WebP đính kèm)
+    if (payload.pages && payload.pages.length > 0) {
+      const formData = new FormData();
+      const cleanPages = payload.pages.map((p) => {
+        const imageKeys: string[] = [];
+        if (p.imageBase64) {
+          const key = `page_${p.page}_scan`;
+          const binary = atob(p.imageBase64);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+          const blob = new Blob([bytes], { type: 'image/webp' });
+          formData.append('images', blob, `${key}.webp`);
+          imageKeys.push(key);
+        }
+        return {
+          page: p.page,
+          text: p.text,
+          ...(p.imageUrl ? { imageUrl: p.imageUrl } : {}),
+          ...(imageKeys.length > 0 ? { images: imageKeys } : {}),
+        };
+      });
+
+      const metadata = {
+        fileName: payload.fileName,
+        pages: cleanPages,
+        count: payload.count,
+        difficulty: payload.difficulty,
+        questionType: payload.questionType,
+        language: payload.language,
+        tags: payload.tags,
+      };
+      formData.append('payload', JSON.stringify(metadata));
+      return apiPost(ENDPOINTS.ai.jobs, formData);
+    }
+
     return apiPost(ENDPOINTS.ai.jobs, payload);
   },
 
