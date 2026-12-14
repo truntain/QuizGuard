@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -7,10 +8,21 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  UploadedFiles,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import {
+  ApiBearerAuth,
+  ApiConsumes,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { UserRole } from '@prisma/client';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+import { memoryStorage } from 'multer';
 import {
   CurrentUser,
   JwtAuthGuard,
@@ -18,7 +30,7 @@ import {
   RolesGuard,
   type AuthenticatedUser,
 } from '../../common';
-import { AiService } from './ai.service';
+import { AiService, type UploadedImageFile } from './ai.service';
 import { ApproveAiQuestionsDto } from './dto/approve-ai-questions.dto';
 import { CreateAiJobDto } from './dto/create-ai-job.dto';
 
@@ -32,15 +44,52 @@ export class AiController {
 
   @Post('jobs')
   @HttpCode(HttpStatus.ACCEPTED)
+  @ApiConsumes('multipart/form-data', 'application/json')
+  @UseInterceptors(
+    FilesInterceptor('images', 50, {
+      storage: memoryStorage(),
+      limits: { fileSize: 5 * 1024 * 1024 },
+    }),
+  )
   @ApiOperation({
     summary:
-      'Tạo phiên sinh câu hỏi AI từ văn bản/gói tri thức (trả 202 jobId)',
+      'Tạo phiên sinh câu hỏi AI từ gói tri thức (multipart/form-data hoặc JSON, trả 202 jobId)',
   })
-  createJob(
+  async createJob(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: CreateAiJobDto,
+    @UploadedFiles() files?: UploadedImageFile[],
   ) {
-    return this.aiService.createJob(user.id, dto);
+    let resolvedDto = dto;
+
+    if (dto.payload) {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(dto.payload);
+      } catch {
+        throw new BadRequestException(
+          'Trường payload không phải JSON hợp lệ.',
+        );
+      }
+      const instance = plainToInstance(CreateAiJobDto, parsed);
+      const errors = await validate(instance, {
+        whitelist: true,
+        forbidNonWhitelisted: true,
+      });
+      if (errors.length > 0) {
+        const firstMsg =
+          Object.values(errors[0].constraints ?? {})[0] ??
+          'Dữ liệu gói tri thức không hợp lệ';
+        throw new BadRequestException(firstMsg);
+      }
+      resolvedDto = instance;
+    }
+
+    if (!resolvedDto.fileName?.trim()) {
+      throw new BadRequestException('Tên tài liệu (fileName) không được để trống');
+    }
+
+    return this.aiService.createJob(user.id, resolvedDto, files ?? []);
   }
 
   @Get('jobs/:id')

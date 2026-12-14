@@ -34,3 +34,7 @@ Thumbs.db
 # Turbopack
 .turbo/
 
+# Local uploaded assets
+backend/uploads/
+
+

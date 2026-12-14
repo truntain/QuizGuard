@@ -39,14 +39,33 @@ export class AiPageInputDto {
   @IsOptional()
   @IsString()
   imageBase64?: string;
+
+  @ApiPropertyOptional({
+    type: [String],
+    example: ['page_1_scan'],
+    description:
+      'Danh sách mã ảnh đính kèm trong multipart/form-data (trùng tên file trong field images)',
+  })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  images?: string[];
 }
 
 export class CreateAiJobDto {
-  @ApiProperty({ example: 'lec_07_rest_api_jwt.pdf' })
+  @ApiPropertyOptional({
+    description:
+      'Chuỗi JSON chứa gói tri thức khi gửi bằng multipart/form-data kèm field images',
+  })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty({ message: 'Tên tài liệu không được để trống' })
+  payload?: string;
+
+  @ApiProperty({ example: 'lec_07_rest_api_jwt.pdf' })
+  @IsOptional()
+  @IsString()
   @MaxLength(255)
-  fileName: string;
+  fileName?: string;
 
   @ApiPropertyOptional({
     description: 'Văn bản dán trực tiếp (dùng khi không gửi mảng pages)',
