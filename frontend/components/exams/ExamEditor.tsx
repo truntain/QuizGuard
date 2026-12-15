@@ -493,8 +493,8 @@ export function ExamEditor({ examId }: { examId?: number }) {
                             </label>
                             <input
                               type="number"
-                              step="0.25"
-                              min="0.1"
+                              step="any"
+                              min="0.01"
                               max="100"
                               value={row.points}
                               onChange={(e) => {
