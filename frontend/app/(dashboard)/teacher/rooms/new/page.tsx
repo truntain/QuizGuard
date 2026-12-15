@@ -20,6 +20,7 @@ export default function NewRoomPage() {
 
   const [exams, setExams] = useState<ExamListItem[]>([]);
   const [classes, setClasses] = useState<ClassListItem[]>([]);
+  const [loadingOptions, setLoadingOptions] = useState(true);
   const [title, setTitle] = useState('Kiểm tra 15 phút – Công nghệ Web');
   const [examId, setExamId] = useState(() => {
     if (typeof window === 'undefined') return '';
@@ -34,6 +35,9 @@ export default function NewRoomPage() {
     let active = true;
     const loadOptions = async () => {
       try {
+        const ok = await examService.ensureAuthenticated();
+        if (!active || !ok) return;
+
         const [exList, clsList] = await Promise.all([
           examClassService.listExams(),
           examClassService.listClasses(),
@@ -41,11 +45,25 @@ export default function NewRoomPage() {
         if (!active) return;
         setExams(exList);
         setClasses(clsList);
+
         if (exList.length > 0) {
-          setExamId((prev) => prev || String(exList[0].id));
+          setExamId((prev) =>
+            exList.some((ex) => String(ex.id) === prev)
+              ? prev
+              : String(exList[0].id),
+          );
+        } else {
+          setExamId('');
         }
+
+        setClassId((prev) =>
+          clsList.some((c) => String(c.id) === prev) ? prev : '',
+        );
       } catch {
-        // Giữ fallback nếu API lỗi
+        if (!active) return;
+        setError('Không thể tải danh sách đề thi và lớp học. Vui lòng thử lại.');
+      } finally {
+        if (active) setLoadingOptions(false);
       }
     };
     const timer = window.setTimeout(() => {
@@ -80,6 +98,12 @@ export default function NewRoomPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (!examId || exams.length === 0) {
+      setError('Bạn chưa có đề thi nào để tạo phòng. Vui lòng tạo đề thi mới trước.');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -165,7 +189,11 @@ export default function NewRoomPage() {
                 <label className="block text-sm font-medium text-slate-700 mb-1">
                   Chọn Đề thi *
                 </label>
-                {exams.length > 0 ? (
+                {loadingOptions ? (
+                  <div className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500">
+                    Đang tải danh sách đề thi...
+                  </div>
+                ) : exams.length > 0 ? (
                   <select
                     required
                     value={examId}
@@ -179,15 +207,15 @@ export default function NewRoomPage() {
                     ))}
                   </select>
                 ) : (
-                  <input
-                    type="number"
-                    min={1}
-                    required
-                    value={examId}
-                    onChange={(e) => setExamId(e.target.value)}
-                    placeholder="Nhập ID đề thi"
-                    className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-slate-900"
-                  />
+                  <div className="w-full rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+                    Bạn chưa có đề thi nào.{' '}
+                    <Link
+                      href="/teacher/exams/new"
+                      className="font-semibold underline hover:text-amber-900"
+                    >
+                      Tạo đề thi ngay
+                    </Link>
+                  </div>
                 )}
                 <p className="text-xs text-slate-500 mt-1">
                   <Link href="/teacher/exams/new" className="text-indigo-600 hover:underline">
@@ -413,7 +441,7 @@ export default function NewRoomPage() {
             </Link>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || loadingOptions || exams.length === 0 || !examId}
               className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold px-6 py-2.5 text-sm"
             >
               <Save className="w-4 h-4" />

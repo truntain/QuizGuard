@@ -37,4 +37,8 @@ Thumbs.db
 # Local uploaded assets
 backend/uploads/
 
+# LaTeX report & study notes (local only)
+*.tex
+
+
 

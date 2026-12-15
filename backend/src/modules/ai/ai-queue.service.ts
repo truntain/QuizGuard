@@ -131,7 +131,7 @@ export class AiQueueService implements OnModuleDestroy {
     if (this.queue) {
       try {
         await this.queue.add('generate-questions', data, {
-          jobId: `ai-job-${data.jobId}`,
+          jobId: `ai-job-${data.jobId}-${Date.now()}`,
         });
         return 'bullmq';
       } catch (err) {

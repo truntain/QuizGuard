@@ -1150,12 +1150,19 @@ export class AiService implements OnModuleInit {
       });
     }
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(this.geminiApiKey)}`;
+    const model =
+      (this.configService.get<string>('GEMINI_MODEL') ?? '').trim() ||
+      'gemini-2.5-flash';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': this.geminiApiKey,
+      },
       body: JSON.stringify({
-        contents: [{ parts }],
+        contents: [{ role: 'user', parts }],
         generationConfig: {
           responseMimeType: 'application/json',
           temperature: 0.4,
@@ -1164,6 +1171,10 @@ export class AiService implements OnModuleInit {
     });
 
     if (!response.ok) {
+      const errBody = await response.text().catch(() => '');
+      this.logger.error(
+        `Gemini API lỗi HTTP ${response.status} (model=${model}): ${errBody.slice(0, 400)}`,
+      );
       throw new Error(`Gemini HTTP ${response.status}`);
     }
 
@@ -1177,7 +1188,11 @@ export class AiService implements OnModuleInit {
       throw new Error('Gemini trả về nội dung rỗng');
     }
 
-    const parsed = JSON.parse(rawText) as unknown;
+    const cleanedText = rawText
+      .trim()
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/\s*```$/, '');
+    const parsed = JSON.parse(cleanedText) as unknown;
     return this.normalizeGeneratedArray(parsed, count, chunk.startPage);
   }
 

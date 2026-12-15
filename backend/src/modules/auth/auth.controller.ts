@@ -30,10 +30,19 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   private getRefreshCookieOptions(): CookieOptions {
+    const isProduction = process.env.NODE_ENV === 'production';
+    const rawSameSite = process.env.COOKIE_SAME_SITE?.toLowerCase();
+    const sameSite: 'lax' | 'strict' | 'none' =
+      rawSameSite === 'none' || rawSameSite === 'strict' || rawSameSite === 'lax'
+        ? rawSameSite
+        : isProduction
+          ? 'none'
+          : 'lax';
+
     return {
       httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
+      sameSite,
+      secure: isProduction || sameSite === 'none',
       path: '/api/auth',
       maxAge: REFRESH_COOKIE_MAX_AGE,
     };
@@ -107,7 +116,9 @@ export class AuthController {
       REFRESH_COOKIE_NAME
     ];
     const result = await this.authService.logout(token);
-    res.clearCookie(REFRESH_COOKIE_NAME, { path: '/api/auth' });
+    const { maxAge: _maxAge, ...clearOptions } = this.getRefreshCookieOptions();
+    void _maxAge;
+    res.clearCookie(REFRESH_COOKIE_NAME, clearOptions);
     return result;
   }
 
