@@ -64,7 +64,6 @@ export default function TeacherExamsPage() {
   };
 
   const handleDelete = async (exam: ExamListItem) => {
-    if (!window.confirm(`Bạn có chắc muốn xóa đề thi "${exam.title}"?`)) return;
     setBusyId(exam.id);
     setError(null);
     setNotice(null);
